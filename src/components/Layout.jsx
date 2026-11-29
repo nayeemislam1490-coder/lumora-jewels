@@ -49,7 +49,7 @@ function Header() {
   };
 
   return (
-    <header className="header">
+    <header className="header ag-layout-header">
       <div className="container header-in">
         <Link to="/" className="logo">
           <BrandLogo size={34}>
@@ -86,7 +86,7 @@ function Footer() {
   };
 
   return (
-    <footer className="footer">
+    <footer className="footer ag-layout-footer">
       <div className="container">
         <div className="footer-grid">
           <div>
@@ -156,12 +156,14 @@ function FloatingWhatsApp() {
           gap: 8px;
           padding: 11px 16px;
           border-radius: 999px;
-          background: var(--gold);
-          color: #0b0f19;
+          background: #1F3A32;
+          color: #DFC89A !important;
+          -webkit-text-fill-color: #DFC89A !important;
+          border: 1px solid #DFC89A;
           font-weight: 600;
           font-size: 0.88rem;
           text-decoration: none;
-          box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+          box-shadow: 0 10px 24px rgba(31, 58, 50, 0.28);
         }
         .wa-float svg { width: 22px; height: 22px; flex: none; }
         @media (max-width: 760px) {
@@ -204,7 +206,95 @@ export default function Layout() {
   const announceText = SITE.announcement || (hasTranslatedAnnounce ? t("announce.bar") : fallbackAnnounce);
 
   return (
-    <>
+    <div className="ag-shell">
+      <style>{`
+        .ag-shell {
+          background: #FAF5EE;
+          color: #1F3A32;
+          min-height: 100vh;
+        }
+        .ag-shell .announce {
+          background: #1F3A32;
+          background-image: none;
+          color: #FAF5EE !important;
+          -webkit-text-fill-color: #FAF5EE !important;
+          border-bottom: 1px solid rgba(223, 200, 154, 0.35);
+          font-size: 12px;
+          letter-spacing: 0.04em;
+        }
+        .ag-shell .ag-layout-header {
+          background: #FAF5EE;
+          color: #1F3A32;
+          border-bottom: 1px solid #E4D5C1;
+        }
+        .ag-shell .ag-layout-header .logo {
+          color: #1F3A32;
+          -webkit-text-fill-color: #1F3A32;
+          font-family: Georgia, "Times New Roman", serif;
+        }
+        .ag-shell .ag-layout-header .logo span {
+          color: #8E6D32 !important;
+          -webkit-text-fill-color: #8E6D32 !important;
+          background: none !important;
+        }
+        .ag-shell .ag-layout-header .nav a {
+          color: #1F3A32 !important;
+          -webkit-text-fill-color: #1F3A32 !important;
+        }
+        .ag-shell .ag-layout-header .nav a.active,
+        .ag-shell .ag-layout-header .nav a:hover {
+          color: #8E6D32 !important;
+          -webkit-text-fill-color: #8E6D32 !important;
+        }
+        .ag-shell .ag-layout-header .cart-link {
+          background: #1F3A32 !important;
+          color: #FAF5EE !important;
+          -webkit-text-fill-color: #FAF5EE !important;
+          border: 1px solid #1F3A32;
+        }
+        .ag-shell .ag-layout-header .cart-count {
+          background: #DFC89A !important;
+          color: #152822 !important;
+          -webkit-text-fill-color: #152822 !important;
+        }
+        .ag-shell .ag-layout-header .menu-btn {
+          color: #1F3A32 !important;
+          -webkit-text-fill-color: #1F3A32 !important;
+          border-color: #DFC89A;
+        }
+        .ag-shell .ag-layout-footer {
+          background: #152822 !important;
+          color: #EAE4D7 !important;
+          border-top: 1px solid rgba(223, 200, 154, 0.35);
+        }
+        .ag-shell .ag-layout-footer .logo {
+          color: #FAF5EE !important;
+          -webkit-text-fill-color: #FAF5EE !important;
+        }
+        .ag-shell .ag-layout-footer h5 {
+          color: #DFC89A !important;
+          -webkit-text-fill-color: #DFC89A !important;
+          opacity: 1 !important;
+        }
+        .ag-shell .ag-layout-footer p,
+        .ag-shell .ag-layout-footer li,
+        .ag-shell .ag-layout-footer a,
+        .ag-shell .ag-layout-footer .copy {
+          color: #EAE4D7 !important;
+          -webkit-text-fill-color: #EAE4D7 !important;
+          opacity: 1 !important;
+        }
+        .ag-shell .ag-layout-footer a:hover {
+          color: #DFC89A !important;
+          -webkit-text-fill-color: #DFC89A !important;
+        }
+        .ag-shell .ag-layout-footer .socials a {
+          background: #1F3A32 !important;
+          color: #DFC89A !important;
+          -webkit-text-fill-color: #DFC89A !important;
+          border: 1px solid #DFC89A;
+        }
+      `}</style>
       <ScrollToTop />
       {!isAdmin && SITE.announcementOn !== false && (
         <div className="announce">
@@ -217,6 +307,6 @@ export default function Layout() {
       </main>
       {!isAdmin && <Footer />}
       {!isAdmin && <FloatingWhatsApp />}
-    </>
+    </div>
   );
 }
