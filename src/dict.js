@@ -17,6 +17,8 @@ export const DICT = {
     "cat.earrings": "Earrings",
     "cat.rings": "Rings",
     "cat.sets": "Sets",
+    "cat.bracelets": "Bracelets",
+    "cat.nosepins": "Nose Pins",
 
     "shop.allJewelry": "All jewelry",
     "shop.necklaces": "Necklaces",
@@ -218,6 +220,8 @@ export const DICT = {
     "cat.earrings": "দুল",
     "cat.rings": "আংটি",
     "cat.sets": "সেট",
+    "cat.bracelets": "ব্রেসলেট",
+    "cat.nosepins": "নোজ পিন",
 
     "shop.allJewelry": "সব গয়না",
     "shop.necklaces": "নেকলেস",

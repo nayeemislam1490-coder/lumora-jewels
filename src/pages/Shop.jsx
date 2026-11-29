@@ -261,7 +261,7 @@ function ProductView({ id }) {
                 <span>{qty}</span>
                 <button onClick={() => setQty(qty + 1)}>+</button>
               </div>
-              <button className="btn btn-gold" style={{ flex: 1 }} onClick={addToCart}>
+              <button className="btn btn-gold" style={{ flex: 1 }} onClick={addToCart} disabled={p.stock === 0}>
                 {added ? tr("product.added", "Added ✓") : `${tr("product.addToCart", "Add to cart")} · ${money(lineTotal)}`}
               </button>
             </div>
@@ -287,7 +287,7 @@ function ProductView({ id }) {
           <span>{tr("product.totalLabel", "Total")} ({qty} {qty > 1 ? tr("product.itemsPlural", "items") : tr("product.itemSingular", "item")})</span>
           <b>{money(lineTotal)}</b>
         </div>
-        <button type="button" className="btn btn-gold pd-sticky-btn" onClick={addToCart}>
+        <button type="button" className="btn btn-gold pd-sticky-btn" disabled={p.stock === 0} onClick={addToCart}>
           {added ? tr("product.added", "Added ✓") : tr("product.addToCart", "Add to cart")}
         </button>
       </div>

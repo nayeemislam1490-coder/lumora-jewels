@@ -20,14 +20,10 @@ const NAV = [
   { id: "products", label: "Products", icon: Gem },
   { id: "customers", label: "Customers", icon: Users },
   { id: "analytics", label: "Analytics", icon: BarChart3 },
-  { id: "marketing", label: "Marketing", icon: Megaphone },
   { id: "discount", label: "Discount", icon: Percent },
   { id: "settings", label: "Settings", icon: SettingsIcon },
 ];
-const CHANNEL_NAV = [
-  { id: "online", label: "Online store", icon: Store },
-  { id: "pos", label: "Point of sale", icon: CreditCard },
-];
+const CHANNEL_NAV = [];
 const APPS = [
   { name: "Website", tag: "W", color: "#5b1527" },
   { name: "Facebook", tag: "f", color: "#1877f2" },
@@ -204,6 +200,7 @@ export default function Dashboard() {
     old_price: "",
     code: "",
     category: CATEGORIES[0] || "Necklaces",
+    stock: "",
     description: "",
     description_bn: "",
     imagesText: "",
@@ -230,7 +227,8 @@ export default function Dashboard() {
     price: "", 
     old_price: "",
     code: "", 
-    category: CATEGORIES[0] || "Necklaces", 
+    category: CATEGORIES[0] || "Necklaces",
+    stock: "", 
     description: "", // নতুন প্রোডাক্ট ডিটেইলস ফিল্ড
     description_bn: "",
     images: [""] 
@@ -318,6 +316,7 @@ export default function Dashboard() {
       ...(cleanNameBn ? { name_bn: cleanNameBn } : { name_bn: null }),
       code: newProd.code || "LJ-" + Math.floor(100 + Math.random() * 900),
       category: newProd.category,
+      stock: newProd.stock === "" ? null : Number(newProd.stock),
       price: Number(newProd.price),
       old_price: parsedOldPrice !== "" && Number(parsedOldPrice) > 0 ? Number(parsedOldPrice) : null,
       featured: true,
@@ -337,7 +336,8 @@ export default function Dashboard() {
     }
 
     setProducts([row, ...products]);
-    setNewProd({ name: "", name_bn: "", price: "", old_price: "", code: "", category: CATEGORIES[0] || "Necklaces", description: "", description_bn: "", images: [""] });
+    setNewProd({ name: "", name_bn: "", price: "", old_price: "", code: "", category: CATEGORIES[0] || "Necklaces",
+    stock: "", description: "", description_bn: "", images: [""] });
     alert("Product added successfully with details and images to Supabase!");
   };
 
@@ -350,6 +350,7 @@ export default function Dashboard() {
       old_price: p.old_price ?? "",
       code: p.code || "",
       category: p.category || CATEGORIES[0] || "Necklaces",
+      stock: p.stock ?? "",
       description: p.description || p.desc || "",
       description_bn: p.description_bn || p.desc_bn || "",
       imagesText: Array.isArray(p.images) ? p.images.join("\n") : "",
@@ -370,6 +371,7 @@ export default function Dashboard() {
       old_price: parsedOld !== "" && Number(parsedOld) > 0 ? Number(parsedOld) : null,
       code: editForm.code.trim(),
       category: editForm.category,
+      stock: editForm.stock === "" ? null : Number(editForm.stock),
       description: editForm.description,
       desc: editForm.description,
       description_bn: cleanDescBn || null,
@@ -473,9 +475,10 @@ export default function Dashboard() {
       items.forEach((it) => {
         if (!it) return;
         const qty = Number(it.qty) || 1;
-        const prevItem = m.get(it.name) || { name: it.name || "Item", sold: 0 };
+        const key = it.id || it.name || "Item";
+        const prevItem = m.get(key) || { name: it.name || "Item", sold: 0 };
         prevItem.sold += qty;
-        m.set(it.name, prevItem);
+        m.set(key, prevItem);
       });
     });
     const sorted = [...m.values()].sort((a, b) => b.sold - a.sold).slice(0, 3);
@@ -553,12 +556,8 @@ export default function Dashboard() {
           </div>
           <div className="vd-tools">
             <div className="vd-chip"><CalendarDays size={16} />{today}</div>
-            <button className="vd-chip vd-bell" aria-label="Notifications">
-              <Bell size={16} /><b>2</b>
-            </button>
-            <button className="vd-chip" aria-label="Account">
-              <span className="vd-avatar">A</span><ChevronDown size={14} />
-            </button>
+            
+            
           </div>
         </header>
 
@@ -608,7 +607,8 @@ export default function Dashboard() {
                   onChange={(e) => setNewProd({ ...newProd, code: e.target.value })}
                   style={{ padding: "10px 14px", borderRadius: "10px", border: "1px solid var(--line)", outline: "none" }}
                 />
-                <select
+                <input type="number" min="0" placeholder="Stock (leave empty = not tracked)" value={newProd.stock} onChange={(e) => setNewProd({ ...newProd, stock: e.target.value })} style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid var(--line)", width: "100%", marginBottom: 8 }} />
+                  <select
                   value={newProd.category}
                   onChange={(e) => setNewProd({ ...newProd, category: e.target.value })}
                   style={{ padding: "10px 14px", borderRadius: "10px", border: "1px solid var(--line)", outline: "none", background: "#fff" }}
@@ -684,7 +684,8 @@ export default function Dashboard() {
                   <input type="number" placeholder="Price" value={editForm.price} onChange={(e) => setEditForm({ ...editForm, price: e.target.value })} style={{ padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--line)" }} required />
                   <input type="number" placeholder="Old Price (optional)" value={editForm.old_price} onChange={(e) => setEditForm({ ...editForm, old_price: e.target.value })} style={{ padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--line)" }} />
                   <input type="text" placeholder="Code" value={editForm.code} onChange={(e) => setEditForm({ ...editForm, code: e.target.value })} style={{ padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--line)" }} />
-                  <select value={editForm.category} onChange={(e) => setEditForm({ ...editForm, category: e.target.value })} style={{ padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--line)", background: "#fff" }}>
+                  <input type="number" min="0" placeholder="Stock (leave empty = not tracked)" value={editForm.stock} onChange={(e) => setEditForm({ ...editForm, stock: e.target.value })} style={{ padding: "8px 10px", borderRadius: 8, border: "1px solid var(--line)", width: "100%", marginBottom: 8 }} />
+                   <select value={editForm.category} onChange={(e) => setEditForm({ ...editForm, category: e.target.value })} style={{ padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--line)", background: "#fff" }}>
                     {CATEGORIES.map((cat) => <option key={cat} value={cat}>{cat}</option>)}
                   </select>
                   <textarea placeholder="Description (English)" value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} rows={2} style={{ gridColumn: "1 / -1", padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontFamily: "inherit" }} />
@@ -795,7 +796,7 @@ export default function Dashboard() {
                 <h2 className="vd-h">Your sales report</h2>
                 <p className="vd-sub">Look at your sale</p>
                 <div className="vd-big">{money(total)}</div>
-                <span className="vd-pill up"><TrendingUp size={12} />{money(gain)}</span>
+                
                 <div className="vd-ranges">
                   {Object.entries(RANGES).map(([key, v]) => (
                     <button key={key} className={range === key ? "on" : ""} onClick={() => setRange(key)}>{v.name}</button>

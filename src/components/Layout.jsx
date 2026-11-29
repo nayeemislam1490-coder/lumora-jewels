@@ -109,6 +109,8 @@ function Footer() {
               <li><Link to="/shop?cat=Earrings">{tr("cat.earrings", "Earrings")}</Link></li>
               <li><Link to="/shop?cat=Rings">{tr("cat.rings", "Rings")}</Link></li>
               <li><Link to="/shop?cat=Sets">{tr("cat.sets", "Sets")}</Link></li>
+              <li><Link to="/shop?cat=Bracelets">{tr("cat.bracelets", "Bracelets")}</Link></li>
+              <li><Link to="/shop?cat=Nose Pins">{tr("cat.nosepins", "Nose Pins")}</Link></li>
             </ul>
           </div>
           <div>

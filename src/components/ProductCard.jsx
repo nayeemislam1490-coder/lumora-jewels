@@ -81,8 +81,8 @@ export default function ProductCard({ p }) {
             <b>{money(p.price)}</b>
             {p.oldPrice && <s>{money(p.oldPrice)}</s>}
           </div>
-          <button className="card-add" onClick={() => cart.add(p.id, 1)}>
-            {tr("product.addToCart", "Add to cart")}
+          <button className="card-add" disabled={p.stock === 0} onClick={() => cart.add(p.id, 1)}>
+            {p.stock === 0 ? "Sold out" : tr("product.addToCart", "Add to cart")}
           </button>
         </div>
       </article>

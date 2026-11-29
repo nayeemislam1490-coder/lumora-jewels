@@ -28,7 +28,7 @@ export const SITE = {
   mobilePayment: "Send money to 01314415659 (bKash / Nagad), then share the transaction ID on WhatsApp.",
 };
 
-const BN_SITE = {
+export const BN_SITE = {
   tagline: "চিরন্তন সৌন্দর্য, যা যত্নে রাখার মতো।",
   address: "ঢাকা, বাংলাদেশ",
   hours: "প্রতিদিন, সকাল ১০:০০ টা – রাত ৯:০০ টা",
@@ -43,6 +43,18 @@ const isBn = () => {
   } catch {
     return false;
   }
+};
+
+// Called from siteSettings.js after the Settings page values load.
+// Rewrites the checkout instruction with the bKash / Nagad numbers from the dashboard.
+export const setPayNumbers = (bkash, nagad) => {
+  const b = String(bkash || "").trim();
+  const n = String(nagad || "").trim();
+  if (!b && !n) return;
+  const enNums = [b && `bKash ${b}`, n && n !== b && `Nagad ${n}`].filter(Boolean).join(" or ") || `bKash ${n}`;
+  const bnNums = [b && `বিকাশ ${b}`, n && n !== b && `নগদ ${n}`].filter(Boolean).join(" বা ") || `নগদ ${n}`;
+  SITE.mobilePayment = `Send money to ${enNums}, then share the transaction ID on WhatsApp.`;
+  BN_SITE.mobilePayment = `${bnNums} নম্বরে সেন্ড মানি করে WhatsApp-এ ট্রানজেকশন আইডি পাঠান।`;
 };
 
 export const siteText = (key) => {

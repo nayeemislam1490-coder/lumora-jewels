@@ -1,0 +1,40 @@
+Veloria House - cleanup and fixes
+
+1. Home page rewritten: banner first, soft category card, best sellers, trust strip, WhatsApp block, phone tab bar.
+   No 3D, no gsap. Uses the existing translation keys (works in EN and বাংলা).
+2. Removed unused 3D / animation code and libraries: Hero3D.jsx, HeroArt.jsx, three, gsap, @react-three/*.
+3. Removed unused and old files: home-v9.css, hero-mobile.css, App.css, assets/react.svg, assets/vite.svg,
+   assets/hero.png, .oxlintrc - Copy.json, MERGE-NOTES.txt, netlify.toml, public/vercel.json.
+4. package.json name changed from lumora-jewels to veloria-house.
+5. Added .gitattributes (* text=auto) so git stops showing whole-file changes for line endings.
+6. products.js: new export localizedList() for the home page.
+7. public/home-banner.png added (the NC184 banner).
+
+Kept on purpose: the cart and checkout storage keys still start with "lumora_" so saved carts are not lost.
+
+After copying these files:
+  npm install      (updates package-lock.json and removes the 3D packages)
+  npm run build
+  git add .
+  git commit -m "Cleanup and new home page"
+  git push
+
+8. Home hero now uses a model photo (public/home-hero.jpg) with the title, text and two buttons over it.
+   Featured grid shows 4 products.
+
+9. Favourites grid shows up to 8 products: featured ones first, then the rest of the list.
+
+10. Colour theme changed to the AuraGem style (cream, deep green, gold). Edit the colour variables at the top of src/theme-ivory.css to change it everywhere.
+
+11. Product trust boxes and help page cards/FAQ/policy blocks made readable with the new colours.
+
+12. Categories: Bracelets and Nose Pins added (home, shop, menu, dashboard product form, Bengali names).
+13. Dashboard: removed the non-working Notifications and Account buttons, removed the fake +৳0 growth figure,
+    removed Marketing, Online store and Point of sale from the menu.
+14. Stock: product form has a Stock field. Run stock-column.sql in Supabase first. Sold out shows on product cards and product page.
+
+15. Checkout payment text uses the bKash / Nagad numbers from Settings (falls back to the old number if Settings is empty).
+
+16. Telegram notification: each order is sent once and only within 30 minutes (run notified-column.sql, then paste notify-order-function.ts into the Supabase function).
+17. Analytics: products are grouped by product id, so a renamed product stays in one row.
+18. Customers: same person counted once, whatever the phone format (last 10 digits).

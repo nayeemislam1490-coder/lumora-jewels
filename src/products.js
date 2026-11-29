@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 
-export const CATEGORIES = ["Necklaces", "Earrings", "Rings", "Sets"];
+export const CATEGORIES = ["Necklaces", "Earrings", "Rings", "Bracelets", "Nose Pins", "Sets"];
 
 const img = (n) => `/images/${n}.jpg`;
 
@@ -273,6 +273,7 @@ const toProduct = (r) => ({
   oldPrice: r.old_price ? Number(r.old_price) : undefined,
   badge: r.badge || undefined,
   featured: !!r.featured,
+  stock: r.stock == null ? null : Number(r.stock),
   short: r.short || "",
   short_bn: r.short_bn || "",
   desc: r.description || r.desc || "",
@@ -300,6 +301,8 @@ export async function loadProducts() {
     return PRODUCTS.map(localizeItem);
   }
 }
+
+export const localizedList = () => PRODUCTS.map(localizeItem);
 
 export const byId = (id) => {
   const found = PRODUCTS.find((p) => p.id === id);
