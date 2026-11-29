@@ -22,6 +22,20 @@ const isDhakaZone = (district, address = "") => {
   return DHAKA_SUB_AREAS.some((area) => d.includes(area) || addr.includes(area));
 };
 
+const getProductCode = (lineOrProduct) => {
+  if (!lineOrProduct) return "";
+  const p = lineOrProduct.product || lineOrProduct;
+  return String(
+    p?.code ||
+      p?.product_code ||
+      p?.sku ||
+      lineOrProduct?.code ||
+      lineOrProduct?.product_code ||
+      lineOrProduct?.sku ||
+      ""
+  ).trim();
+};
+
 const trackPurchase = (orderId, total, lines) => {
   try {
     if (typeof window === "undefined" || typeof window.fbq !== "function") return;
@@ -233,26 +247,29 @@ export function Cart() {
       </div>
       <div className="container two-col">
         <div>
-          {cart.lines.map((l) => (
-            <div className="line" key={l.id}>
-              <Link to={`/product/${l.id}`}><img src={l.product.images[0]} alt={l.product.name} /></Link>
-              <div>
-                <h4>{l.product.name}</h4>
-                <div className="meta">{l.product.code} · {money(l.product.price)}</div>
-                <button className="rm" onClick={() => cart.remove(l.id)}>
-                  {tr("cart.remove", "Remove", "সরান")}
-                </button>
-              </div>
-              <div className="line-right">
-                <div className="qty">
-                  <button onClick={() => cart.setQty(l.id, l.qty - 1)}>−</button>
-                  <span>{l.qty}</span>
-                  <button onClick={() => cart.setQty(l.id, l.qty + 1)}>+</button>
+          {cart.lines.map((l) => {
+            const pCode = getProductCode(l);
+            return (
+              <div className="line" key={l.id}>
+                <Link to={`/product/${l.id}`}><img src={l.product.images[0]} alt={l.product.name} /></Link>
+                <div>
+                  <h4>{l.product.name}</h4>
+                  <div className="meta">{pCode ? `${pCode} · ` : ""}{money(l.product.price)}</div>
+                  <button className="rm" onClick={() => cart.remove(l.id)}>
+                    {tr("cart.remove", "Remove", "সরান")}
+                  </button>
                 </div>
-                <b style={{ color: "var(--gold-light)" }}>{money(l.product.price * l.qty)}</b>
+                <div className="line-right">
+                  <div className="qty">
+                    <button onClick={() => cart.setQty(l.id, l.qty - 1)}>−</button>
+                    <span>{l.qty}</span>
+                    <button onClick={() => cart.setQty(l.id, l.qty + 1)}>+</button>
+                  </div>
+                  <b style={{ color: "var(--gold-light)" }}>{money(l.product.price * l.qty)}</b>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
         <Summary cart={cart} district={cart.shippingDistrict}>
           <Link to="/checkout" className="btn btn-gold btn-block" style={{ marginTop: 18 }}>
@@ -326,9 +343,11 @@ export function Checkout() {
   );
 
   const buildMessage = (id, lines, totals) => {
-    const items = lines.map(
-      (l) => `• ${l.product.name} (${l.product.code}) × ${l.qty} = ${money(l.product.price * l.qty)}`
-    );
+    const items = lines.map((l) => {
+      const pCode = getProductCode(l);
+      const codePart = pCode ? ` (${pCode})` : "";
+      return `• ${l.product.name}${codePart} × ${l.qty} = ${money(l.product.price * l.qty)}`;
+    });
     const paymentLine =
       f.pay === "cod"
         ? "Payment: Cash on delivery"
@@ -411,61 +430,43 @@ export function Checkout() {
     if (Object.keys(er).length) return;
 
     setSubmitting(true);
-    const couponCheck = await cart.verifyCouponForOrder(cleanPhone);
-    if (!couponCheck.valid) {
+    const id = "VH-" + Date.now().toString(36).toUpperCase().slice(-6);
+    const orderLines = [...cart.lines];
+    const lines = orderLines.map((l) => ({ id: l.id, qty: l.qty, code: getProductCode(l) }));
+    const areaLabel = isDhakaZone(cleanCity, cleanAddress) ? "Inside Dhaka" : "Outside Dhaka";
+
+    // The server calculates prices, discount and delivery. The browser only sends ids and quantities.
+    const { data: placed, error } = await supabase.rpc("place_order", {
+      p_id: id,
+      p_lines: lines,
+      p_name: cleanName,
+      p_phone: cleanPhone,
+      p_address: cleanAddress,
+      p_district: cleanCity,
+      p_area: areaLabel,
+      p_pay: f.pay === "cod" ? "cod" : "mobile",
+      p_pay_phone: f.pay === "cod" ? null : f.payPhone.trim().slice(0, 25),
+      p_trx: f.pay === "cod" ? null : f.trxId.trim().slice(0, 40),
+      p_coupon: (cart.coupon?.code || "") || null,
+      p_note: cleanNote || null,
+    });
+
+    if (error || !placed) {
       setSubmitting(false);
       setErrors({
-        form: couponCheck.message || tr("checkout.errCoupon", "Discount code could not be verified.", "ডিসকাউন্ট কোড যাচাই করা যায়নি।"),
+        form: error?.message || tr("checkout.errPlaceOrder", "Could not place the order. Please try again.", "অর্ডার সম্পন্ন করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।"),
       });
       return;
     }
 
-    const discount = couponCheck.discount || 0;
-    const discountedSubtotal = Math.max(0, cart.subtotal - discount);
-    const shipping = getDeliveryFee(discountedSubtotal, cleanCity, cleanAddress);
-    const total = discountedSubtotal + shipping;
-    if (total <= 0) {
-      setSubmitting(false);
-      setErrors({ form: tr("checkout.errTotal", "Invalid order total.", "অর্ডারের মোট টাকা সঠিক নয়।") });
-      return;
-    }
-
-    const id = "VH-" + Date.now().toString(36).toUpperCase().slice(-6);
-    const couponCode = couponCheck.coupon?.code || "";
+    const discount = Number(placed.discount) || 0;
+    const shipping = Number(placed.shipping) || 0;
+    const total = Number(placed.total) || 0;
+    const couponCode = placed.coupon || "";
     const totals = { subtotal: cart.subtotal, discount, couponCode, shipping, total };
-    const orderLines = [...cart.lines];
     const url = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(buildMessage(id, orderLines, totals))}`;
     const paymentRecord =
       f.pay === "cod" ? "cod" : `mobile (${f.payPhone.trim().slice(0, 25)} | TrxID: ${f.trxId.trim().slice(0, 40)})`;
-    const baseItemText = orderLines
-      .map((l) => (l.product.code ? `${l.product.name} [${l.product.code}] (x${l.qty})` : `${l.product.name} (x${l.qty})`))
-      .join(", ");
-    const itemText = discount > 0 && couponCode ? `${baseItemText} [Coupon: ${couponCode} −${money(discount)}]` : baseItemText;
-    const areaLabel = isDhakaZone(cleanCity, cleanAddress) ? "Inside Dhaka" : "Outside Dhaka";
-
-    const { error } = await supabase
-      .from("orders")
-      .insert({
-        id,
-        items: orderLines.map((l) => ({
-          id: l.id,
-          code: l.product.code || "",
-          name: l.product.name,
-          price: l.product.price,
-          qty: l.qty,
-        })),
-        item_text: itemText,
-        total,
-        shipping_fee: shipping,
-        discount_amount: discount,
-        courier_cost: 0,
-        customer: cleanName,
-        phone: cleanPhone,
-        address: cleanNote ? `${cleanAddress} (Note: ${cleanNote})` : cleanAddress,
-        city: `${cleanCity} (${areaLabel})`,
-        payment: paymentRecord,
-        coupon_code: couponCode || null,
-      });
 
     setSubmitting(false);
     try {
@@ -474,14 +475,11 @@ export function Checkout() {
       /* ignore */
     }
 
-    const savedOk = !error;
-    if (error) {
-      console.error("Order save failed:", error.message);
-    }
+    const savedOk = true;
 
     trackPurchase(id, total, orderLines);
 
-    const order = { id, url, total, pay: f.pay, savedOk, saveError: error?.message || "" };
+    const order = { id, url, total, pay: f.pay, paymentRecord, savedOk, saveError: error?.message || "" };
     setCopied(false);
     setDone(order);
     saveOrder(order);
@@ -657,38 +655,42 @@ export function Checkout() {
                   overflowY: "auto",
                   marginTop: 4,
                   borderRadius: 8,
-                  border: "1px solid var(--line, rgba(255,255,255,0.2))",
-                  background: "#121629",
-                  boxShadow: "0 10px 24px rgba(0,0,0,0.35)",
+                  border: "1px solid rgba(17, 24, 39, 0.2)",
+                  background: "#ffffff",
+                  color: "#111827",
+                  boxShadow: "0 10px 24px rgba(0,0,0,0.22)",
                 }}
               >
-                {filteredDistricts.map((district) => (
-                  <button
-                    key={district}
-                    type="button"
-                    onMouseDown={() => handleSelectDistrict(district)}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      width: "100%",
-                      padding: "8px 12px",
-                      border: "none",
-                      borderBottom: "1px solid rgba(255,255,255,0.06)",
-                      background: f.city.toLowerCase() === district.toLowerCase() ? "rgba(255,255,255,0.1)" : "transparent",
-                      color: "#fff",
-                      textAlign: "left",
-                      cursor: "pointer",
-                      font: "inherit",
-                      fontSize: 14,
-                    }}
-                  >
-                    <span>{district}</span>
-                    <span style={{ fontSize: 12, opacity: 0.75 }}>
-                      {isDhakaZone(district, f.address) ? money(SITE.shippingFee) : money(OUTSIDE_DHAKA_FEE)}
-                    </span>
-                  </button>
-                ))}
+                {filteredDistricts.map((district) => {
+                  const isSelected = f.city.toLowerCase() === district.toLowerCase();
+                  return (
+                    <button
+                      key={district}
+                      type="button"
+                      onMouseDown={() => handleSelectDistrict(district)}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        width: "100%",
+                        padding: "9px 12px",
+                        border: "none",
+                        borderBottom: "1px solid rgba(17, 24, 39, 0.08)",
+                        background: isSelected ? "#f3f4f6" : "#ffffff",
+                        color: "#111827",
+                        textAlign: "left",
+                        cursor: "pointer",
+                        font: "inherit",
+                        fontSize: 14,
+                      }}
+                    >
+                      <span style={{ color: "#111827", fontWeight: isSelected ? 600 : 400 }}>{district}</span>
+                      <span style={{ color: "#4b5563", fontSize: 12 }}>
+                        {isDhakaZone(district, f.address) ? money(SITE.shippingFee) : money(OUTSIDE_DHAKA_FEE)}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             )}
             <p className="note" style={{ marginTop: 6 }}>
@@ -751,12 +753,15 @@ export function Checkout() {
 
         <Summary cart={cart} district={f.city} address={f.address}>
           <div style={{ marginTop: 14 }}>
-            {cart.lines.map((l) => (
-              <div className="sum-row" key={l.id}>
-                <span>{l.product.name} × {l.qty}</span>
-                <span>{money(l.product.price * l.qty)}</span>
-              </div>
-            ))}
+            {cart.lines.map((l) => {
+              const pCode = getProductCode(l);
+              return (
+                <div className="sum-row" key={l.id}>
+                  <span>{l.product.name}{pCode ? ` [${pCode}]` : ""} × {l.qty}</span>
+                  <span>{money(l.product.price * l.qty)}</span>
+                </div>
+              );
+            })}
           </div>
           <label
             style={{

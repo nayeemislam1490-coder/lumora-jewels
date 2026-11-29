@@ -97,6 +97,7 @@ function Footer() {
             <div className="socials">
               {SITE.facebook && <a href={SITE.facebook} target="_blank" rel="noreferrer" aria-label="Facebook">f</a>}
               {SITE.instagram && <a href={SITE.instagram} target="_blank" rel="noreferrer" aria-label="Instagram">ig</a>}
+              {SITE.tiktok && <a href={SITE.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok">tt</a>}
               <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noreferrer" aria-label="WhatsApp">wa</a>
             </div>
           </div>
@@ -198,15 +199,14 @@ export default function Layout() {
   const isAdmin = pathname.startsWith("/dashboard");
   const { t } = useLang();
 
-  const defaultAnnounce = `Free delivery on orders over ${money(SITE.freeShippingOver)} • Easy ${SITE.returnDays}-day exchange`;
-  const announceText = t("announce.bar") && t("announce.bar") !== "announce.bar"
-    ? t("announce.bar")
-    : defaultAnnounce;
+  const fallbackAnnounce = `Free delivery on orders over ${money(SITE.freeShippingOver)} • Easy ${SITE.returnDays}-day exchange`;
+  const hasTranslatedAnnounce = t("announce.bar") && t("announce.bar") !== "announce.bar";
+  const announceText = SITE.announcement || (hasTranslatedAnnounce ? t("announce.bar") : fallbackAnnounce);
 
   return (
     <>
       <ScrollToTop />
-      {!isAdmin && (
+      {!isAdmin && SITE.announcementOn !== false && (
         <div className="announce">
           {announceText}
         </div>

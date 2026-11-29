@@ -7,6 +7,7 @@ import App from "./App.jsx";
 import { LangProvider } from "./i18n.jsx";
 import { CartProvider } from "./cart.jsx";
 import { loadProducts } from "./products.js";
+import { loadSiteSettings } from "./siteSettings.js";
 
 // Show the page right away, never wait forever for the database.
 // If the database is slow or blocked (common inside Messenger/Facebook/Instagram/TikTok
@@ -35,4 +36,7 @@ function mount() {
   );
 }
 
-withTimeout(loadProducts().catch(() => null), TIMEOUT_MS).finally(mount);
+withTimeout(
+  Promise.all([loadProducts().catch(() => null), loadSiteSettings().catch(() => null)]),
+  TIMEOUT_MS
+).finally(mount);

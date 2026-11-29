@@ -3,15 +3,25 @@
 // All numbers come from the real "orders" table in Supabase.
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../supabase.js";
+import ParcelSlip from "./ParcelSlip.jsx";
 
-const STATUSES = ["Processing", "Delivered", "Cancelled"];
+const STATUSES = ["Processing", "Packed", "Shipping today", "Delivered", "Cancelled"];
 const taka = (n) => "৳" + Math.round(Number(n) || 0).toLocaleString("en-IN");
 const fmtDate = (d) => new Date(d).toLocaleDateString("en-GB");
-const waLink = (phone) => {
+const waLink = (phone, text = "") => {
   let d = String(phone || "").replace(/\D/g, "");
   if (!d) return null;
   if (d.startsWith("0")) d = "88" + d;
-  return `https://wa.me/${d}`;
+  const base = `https://wa.me/${d}`;
+  return text ? `${base}?text=${encodeURIComponent(text)}` : base;
+};
+const shipNoticeText = (o) => {
+  const name = o.customer || "Customer";
+  const id = o.id || "";
+  if (o.status === "Shipping today") {
+    return `আসসালামু আলাইকুম ${name}, আপনার অর্ডার ${id} আজ পাঠানো হবে। ডেলিভারির সময় অনুগ্রহ করে ফোন রিসিভ করবেন।`;
+  }
+  return `আসসালামু আলাইকুম ${name}, আপনার অর্ডার ${id} প্যাকিং/প্রস্তুত করা হয়েছে এবং শীঘ্রই পাঠানো হবে।`;
 };
 
 const btn = {
@@ -484,6 +494,7 @@ function Orders({ orders, setOrders, reload }) {
   const [filter, setFilter] = useState("All");
   const [q, setQ] = useState("");
   const [costsMap, setCostsMap] = useState({});
+  const [slipOrder, setSlipOrder] = useState(null);
 
   useEffect(() => {
     (async () => {
@@ -638,6 +649,7 @@ function Orders({ orders, setOrders, reload }) {
           <tbody>
             {rows.map((o) => {
               const link = waLink(o.phone);
+              const shipLink = waLink(o.phone, shipNoticeText(o));
               const pInfo = orderProfitInfo(o);
               return (
                 <tr key={o.id}>
@@ -701,7 +713,24 @@ function Orders({ orders, setOrders, reload }) {
                     </select>
                   </td>
                   <td>
-                    <div style={{ display: "flex", gap: 6 }}>
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                      <button
+                        type="button"
+                        style={btn}
+                        onClick={() => setSlipOrder(o)}
+                      >
+                        Slip
+                      </button>
+                      {shipLink ? (
+                        <a
+                          style={btn}
+                          href={shipLink}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          Ship notice
+                        </a>
+                      ) : null}
                       {link ? (
                         <a
                           style={btn}
@@ -736,6 +765,8 @@ function Orders({ orders, setOrders, reload }) {
           </tbody>
         </table>
       </div>
+
+      <ParcelSlip order={slipOrder} onClose={() => setSlipOrder(null)} />
     </div>
   );
 }

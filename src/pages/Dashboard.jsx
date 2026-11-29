@@ -6,12 +6,13 @@ import {
   LayoutDashboard, ShoppingBag, Gem, Users, BarChart3, Megaphone, Percent,
   Store, CreditCard, Search, SlidersHorizontal, Bell, CalendarDays, ChevronDown,
   ChevronLeft, ChevronRight, Plus, Package, CheckCircle2, XCircle, Trophy,
-  TrendingUp, TrendingDown, Trash2, X,
+  TrendingUp, TrendingDown, Trash2, X, Settings as SettingsIcon,
 } from "lucide-react";
 import { CATEGORIES } from "../products.js";
 import { money } from "../config.js";
 import { supabase } from "../supabase.js";
 import AdminPages from "../components/AdminPages.jsx";
+import SiteSettings from "./SiteSettings.jsx";
 
 const NAV = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -21,6 +22,7 @@ const NAV = [
   { id: "analytics", label: "Analytics", icon: BarChart3 },
   { id: "marketing", label: "Marketing", icon: Megaphone },
   { id: "discount", label: "Discount", icon: Percent },
+  { id: "settings", label: "Settings", icon: SettingsIcon },
 ];
 const CHANNEL_NAV = [
   { id: "online", label: "Online store", icon: Store },
@@ -161,7 +163,7 @@ export default function Dashboard() {
 
     if (data) {
       setRawOrders(data);
-      const mappedOrders = data.map((o) => ({
+      const mappedOrders = data.filter(Boolean).map((o) => ({
         id: o.id,
         item: o.item_text,
         date: new Date(o.created_at).toLocaleDateString(),
@@ -182,7 +184,7 @@ export default function Dashboard() {
 
   const changeStatus = async (id, status) => {
     setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
-    setRawOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
+    setRawOrders((prev) => prev.map((o) => (o && o.id === id ? { ...o, status } : o)));
     const { error } = await supabase
       .from("orders")
       .update({ status })
@@ -195,7 +197,17 @@ export default function Dashboard() {
   // Supabase থেকে প্রোডাক্ট লোড করার ব্যবস্থা
   const [products, setProducts] = useState([]);
   const [editId, setEditId] = useState(null);
-  const [editForm, setEditForm] = useState({ name: "", price: "", old_price: "", code: "", category: CATEGORIES[0] || "Necklaces", description: "", imagesText: "" });
+  const [editForm, setEditForm] = useState({
+    name: "",
+    name_bn: "",
+    price: "",
+    old_price: "",
+    code: "",
+    category: CATEGORIES[0] || "Necklaces",
+    description: "",
+    description_bn: "",
+    imagesText: "",
+  });
 
   const loadAdminProducts = async () => {
     const { data, error } = await supabase
@@ -214,11 +226,13 @@ export default function Dashboard() {
   // একাধিক ছবির লিংক ও ডিটেইলস হ্যান্ডেল করার জন্য স্টেট
   const [newProd, setNewProd] = useState({ 
     name: "", 
+    name_bn: "",
     price: "", 
     old_price: "",
     code: "", 
     category: CATEGORIES[0] || "Necklaces", 
     description: "", // নতুন প্রোডাক্ট ডিটেইলস ফিল্ড
+    description_bn: "",
     images: [""] 
   });
 
@@ -294,16 +308,24 @@ export default function Dashboard() {
     const filteredImages = newProd.images.filter((url) => url.trim() !== "");
     const finalImages = filteredImages.length > 0 ? filteredImages : ["https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600"];
     const parsedOldPrice = String(newProd.old_price ?? "").trim();
+    const cleanNameBn = newProd.name_bn.trim();
+    const cleanDescBn = newProd.description_bn.trim();
+    const cleanDesc = newProd.description || "Exquisite handcrafted jewelry piece designed for elegance and timeless beauty.";
 
     const row = {
       id: "p" + Date.now(),
       name: newProd.name,
+      ...(cleanNameBn ? { name_bn: cleanNameBn } : { name_bn: null }),
       code: newProd.code || "LJ-" + Math.floor(100 + Math.random() * 900),
       category: newProd.category,
       price: Number(newProd.price),
       old_price: parsedOldPrice !== "" && Number(parsedOldPrice) > 0 ? Number(parsedOldPrice) : null,
       featured: true,
-      description: newProd.description || "Exquisite handcrafted jewelry piece designed for elegance and timeless beauty.",
+      description: cleanDesc,
+      desc: cleanDesc,
+      ...(cleanDescBn
+        ? { description_bn: cleanDescBn, desc_bn: cleanDescBn }
+        : { description_bn: null, desc_bn: null }),
       specs: ["100% Authentic Material", "Handcrafted finish", "Gift-ready packaging"],
       images: finalImages
     };
@@ -315,7 +337,7 @@ export default function Dashboard() {
     }
 
     setProducts([row, ...products]);
-    setNewProd({ name: "", price: "", old_price: "", code: "", category: CATEGORIES[0] || "Necklaces", description: "", images: [""] });
+    setNewProd({ name: "", name_bn: "", price: "", old_price: "", code: "", category: CATEGORIES[0] || "Necklaces", description: "", description_bn: "", images: [""] });
     alert("Product added successfully with details and images to Supabase!");
   };
 
@@ -323,11 +345,13 @@ export default function Dashboard() {
     setEditId(p.id);
     setEditForm({
       name: p.name || "",
+      name_bn: p.name_bn || "",
       price: p.price ?? "",
       old_price: p.old_price ?? "",
       code: p.code || "",
       category: p.category || CATEGORIES[0] || "Necklaces",
       description: p.description || p.desc || "",
+      description_bn: p.description_bn || p.desc_bn || "",
       imagesText: Array.isArray(p.images) ? p.images.join("\n") : "",
     });
   };
@@ -337,13 +361,19 @@ export default function Dashboard() {
     if (!editId || !editForm.name || editForm.price === "") return;
     const imgs = editForm.imagesText.split("\n").map((u) => u.trim()).filter(Boolean);
     const parsedOld = String(editForm.old_price ?? "").trim();
+    const cleanNameBn = editForm.name_bn.trim();
+    const cleanDescBn = editForm.description_bn.trim();
     const updates = {
       name: editForm.name.trim(),
+      name_bn: cleanNameBn || null,
       price: Number(editForm.price),
       old_price: parsedOld !== "" && Number(parsedOld) > 0 ? Number(parsedOld) : null,
       code: editForm.code.trim(),
       category: editForm.category,
       description: editForm.description,
+      desc: editForm.description,
+      description_bn: cleanDescBn || null,
+      desc_bn: cleanDescBn || null,
       images: imgs.length > 0 ? imgs : ["https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=600"],
     };
     const { error } = await supabase.from("products").update(updates).eq("id", editId);
@@ -364,7 +394,7 @@ export default function Dashboard() {
     setProducts(products.filter((p) => String(p.id) !== String(id)));
   };
 
-  const validOrders = useMemo(() => rawOrders.filter((o) => o.status !== "Cancelled"), [rawOrders]);
+  const validOrders = useMemo(() => (Array.isArray(rawOrders) ? rawOrders : []).filter((o) => o && o.status !== "Cancelled"), [rawOrders]);
 
   const r = useMemo(() => {
     const base = RANGES[range] || RANGES["7d"];
@@ -374,6 +404,7 @@ export default function Dashboard() {
 
     if (range === "1d") {
       validOrders.forEach((o) => {
+        if (!o) return;
         const d = new Date(o.created_at);
         if (d.toDateString() === nowDt.toDateString()) {
           const idx = Math.min(7, Math.max(0, Math.floor(d.getHours() / 3)));
@@ -388,7 +419,7 @@ export default function Dashboard() {
         const dayKey = d.toDateString();
         const idx = 6 - i;
         validOrders.forEach((o) => {
-          if (new Date(o.created_at).toDateString() === dayKey) {
+          if (o && new Date(o.created_at).toDateString() === dayKey) {
             rev[idx] += Number(o.total) || 0;
             ord[idx] += 1;
           }
@@ -396,6 +427,7 @@ export default function Dashboard() {
       }
     } else if (range === "30d") {
       validOrders.forEach((o) => {
+        if (!o) return;
         const daysAgo = Math.floor((nowDt - new Date(o.created_at)) / 86400000);
         if (daysAgo >= 0 && daysAgo < 28) {
           const idx = Math.min(3, Math.floor(daysAgo / 7));
@@ -405,6 +437,7 @@ export default function Dashboard() {
       });
     } else if (range === "12m") {
       validOrders.forEach((o) => {
+        if (!o) return;
         const d = new Date(o.created_at);
         const monthsDiff = (nowDt.getFullYear() - d.getFullYear()) * 12 + (nowDt.getMonth() - d.getMonth());
         if (monthsDiff >= 0 && monthsDiff < 12) {
@@ -415,6 +448,7 @@ export default function Dashboard() {
       });
     } else {
       validOrders.forEach((o) => {
+        if (!o) return;
         const yr = new Date(o.created_at).getFullYear();
         const idx = base.labels.findIndex((lbl) => Number(lbl) === yr);
         if (idx >= 0) {
@@ -435,7 +469,9 @@ export default function Dashboard() {
       "linear-gradient(150deg,#5b1527,#1f0710)",
     ];
     validOrders.forEach((o) => {
-      (Array.isArray(o.items) ? o.items : []).forEach((it) => {
+      const items = o && Array.isArray(o.items) ? o.items : [];
+      items.forEach((it) => {
+        if (!it) return;
         const qty = Number(it.qty) || 1;
         const prevItem = m.get(it.name) || { name: it.name || "Item", sold: 0 };
         prevItem.sold += qty;
@@ -452,7 +488,7 @@ export default function Dashboard() {
 
   const rows = useMemo(() => {
     const t = q.trim().toLowerCase();
-    return orders.filter((o) => (channel === "All" || o.ch === channel) && ((o.id || "") + (o.item || "")).toLowerCase().includes(t));
+    return (Array.isArray(orders) ? orders : []).filter((o) => o && (channel === "All" || o.ch === channel) && ((o.id || "") + (o.item || "")).toLowerCase().includes(t));
   }, [q, channel, orders]);
   const allSel = rows.length > 0 && rows.every((o) => sel.has(o.id));
 
@@ -526,7 +562,9 @@ export default function Dashboard() {
           </div>
         </header>
 
-        {active !== "overview" && active !== "products" ? (
+        {active === "settings" ? (
+          <SiteSettings />
+        ) : active !== "overview" && active !== "products" ? (
           <AdminPages view={active} />
         ) : active === "products" ? (
           <div style={{ display: "grid", gap: "20px" }}>
@@ -535,11 +573,18 @@ export default function Dashboard() {
               <form onSubmit={handleAddProduct} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "15px" }}>
                 <input
                   type="text"
-                  placeholder="Product Name"
+                  placeholder="Product Name (English)"
                   value={newProd.name}
                   onChange={(e) => setNewProd({ ...newProd, name: e.target.value })}
                   style={{ padding: "10px 14px", borderRadius: "10px", border: "1px solid var(--line)", outline: "none" }}
                   required
+                />
+                <input
+                  type="text"
+                  placeholder="পণ্যের নাম (বাংলায় - ঐচ্ছিক)"
+                  value={newProd.name_bn}
+                  onChange={(e) => setNewProd({ ...newProd, name_bn: e.target.value })}
+                  style={{ padding: "10px 14px", borderRadius: "10px", border: "1px solid var(--line)", outline: "none" }}
                 />
                 <input
                   type="number"
@@ -573,12 +618,19 @@ export default function Dashboard() {
                   ))}
                 </select>
 
-                {/* নতুন প্রোডাক্ট ডিটেইলস বা বিবরণ লেখার টেক্সটবক্স */}
-                <div style={{ gridColumn: "1 / -1" }}>
+                {/* নতুন প্রোডাক্ট ডিটেইলস বা বিবরণ লেখার টেক্সটবক্স (ইংরেজি ও বাংলা) */}
+                <div style={{ gridColumn: "1 / -1", display: "grid", gap: "10px" }}>
                   <textarea
-                    placeholder="Product Details / Full Description (e.g. Color-changing necklace Gradient Color effect...)"
+                    placeholder="Product Details / Full Description in English (e.g. Color-changing necklace Gradient Color effect...)"
                     value={newProd.description}
                     onChange={(e) => setNewProd({ ...newProd, description: e.target.value })}
+                    rows={3}
+                    style={{ width: "100%", padding: "12px 14px", borderRadius: "10px", border: "1px solid var(--line)", outline: "none", resize: "vertical", fontFamily: "inherit" }}
+                  />
+                  <textarea
+                    placeholder="পণ্যের বিস্তারিত বিবরণ (বাংলায় - ঐচ্ছিক)"
+                    value={newProd.description_bn}
+                    onChange={(e) => setNewProd({ ...newProd, description_bn: e.target.value })}
                     rows={3}
                     style={{ width: "100%", padding: "12px 14px", borderRadius: "10px", border: "1px solid var(--line)", outline: "none", resize: "vertical", fontFamily: "inherit" }}
                   />
@@ -627,14 +679,16 @@ export default function Dashboard() {
               <div className="vd-card" style={{ borderColor: "var(--gold)" }}>
                 <h2 className="vd-h" style={{ marginBottom: "12px" }}>Edit Product</h2>
                 <form onSubmit={handleSaveEdit} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "12px" }}>
-                  <input type="text" placeholder="Product Name" value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} style={{ padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--line)" }} required />
+                  <input type="text" placeholder="Product Name (English)" value={editForm.name} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} style={{ padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--line)" }} required />
+                  <input type="text" placeholder="পণ্যের নাম (বাংলায়)" value={editForm.name_bn} onChange={(e) => setEditForm({ ...editForm, name_bn: e.target.value })} style={{ padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--line)" }} />
                   <input type="number" placeholder="Price" value={editForm.price} onChange={(e) => setEditForm({ ...editForm, price: e.target.value })} style={{ padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--line)" }} required />
                   <input type="number" placeholder="Old Price (optional)" value={editForm.old_price} onChange={(e) => setEditForm({ ...editForm, old_price: e.target.value })} style={{ padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--line)" }} />
                   <input type="text" placeholder="Code" value={editForm.code} onChange={(e) => setEditForm({ ...editForm, code: e.target.value })} style={{ padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--line)" }} />
                   <select value={editForm.category} onChange={(e) => setEditForm({ ...editForm, category: e.target.value })} style={{ padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--line)", background: "#fff" }}>
                     {CATEGORIES.map((cat) => <option key={cat} value={cat}>{cat}</option>)}
                   </select>
-                  <textarea placeholder="Description" value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} rows={2} style={{ gridColumn: "1 / -1", padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontFamily: "inherit" }} />
+                  <textarea placeholder="Description (English)" value={editForm.description} onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} rows={2} style={{ gridColumn: "1 / -1", padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontFamily: "inherit" }} />
+                  <textarea placeholder="পণ্যের বিবরণ (বাংলায়)" value={editForm.description_bn} onChange={(e) => setEditForm({ ...editForm, description_bn: e.target.value })} rows={2} style={{ gridColumn: "1 / -1", padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontFamily: "inherit" }} />
                   <textarea placeholder="Image URLs (one per line)" value={editForm.imagesText} onChange={(e) => setEditForm({ ...editForm, imagesText: e.target.value })} rows={2} style={{ gridColumn: "1 / -1", padding: "8px 12px", borderRadius: "8px", border: "1px solid var(--line)", fontFamily: "inherit" }} />
                   <div style={{ gridColumn: "1 / -1", display: "flex", gap: "8px" }}>
                     <button type="submit" className="vd-ranges on" style={{ padding: "8px 16px", borderRadius: "8px", fontWeight: 600 }}>Save Changes</button>
@@ -675,7 +729,12 @@ export default function Dashboard() {
                         </td>
                         <td>
                           <b>{p.name}</b>
-                          {p.description && <div style={{ fontSize: "11px", color: "var(--mut)", maxWidth: "250px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.description}</div>}
+                          {p.name_bn && <div style={{ fontSize: "12px", color: "var(--maroon)", fontWeight: 500 }}>{p.name_bn}</div>}
+                          {(p.description || p.description_bn) && (
+                            <div style={{ fontSize: "11px", color: "var(--mut)", maxWidth: "250px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                              {p.description || p.description_bn}
+                            </div>
+                          )}
                         </td>
                         <td><span className="vd-pill" style={{ background: "var(--gold-s)", color: "var(--maroon)" }}>{p.category || "General"}</span></td>
                         <td>{p.code || "N/A"}</td>

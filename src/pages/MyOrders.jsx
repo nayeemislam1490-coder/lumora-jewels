@@ -6,6 +6,36 @@ import { useLang } from "../i18n.jsx";
 
 const money = (n) => "৳" + Math.round(Number(n) || 0).toLocaleString("en-IN");
 
+const STATUS_LABELS = {
+  Processing: "Processing",
+  Packed: "Packed",
+  "Shipping today": "Shipping today",
+  Delivered: "Delivered",
+  Cancelled: "Cancelled",
+};
+
+const formatStatus = (status) => {
+  const raw = String(status || "Processing").trim();
+  return STATUS_LABELS[raw] || raw || "Processing";
+};
+
+const getStatusStyle = (status) => {
+  const s = String(status || "Processing").trim();
+  if (s === "Delivered") {
+    return { color: "var(--up, #2f8a62)", fontWeight: 600 };
+  }
+  if (s === "Shipping today") {
+    return { color: "var(--up, #2f8a62)", fontWeight: 600 };
+  }
+  if (s === "Packed") {
+    return { color: "var(--gold, #c89d54)", fontWeight: 600 };
+  }
+  if (s === "Cancelled") {
+    return { color: "var(--down, #e06c75)", fontWeight: 600 };
+  }
+  return { color: "var(--gold, #c89d54)", fontWeight: 500 };
+};
+
 export default function MyOrders() {
   const [params] = useSearchParams();
   const newId = params.get("new");
@@ -54,7 +84,7 @@ export default function MyOrders() {
         <div key={o.id} className="card" style={{ padding: 18, marginBottom: 14, borderRadius: 16 }}>
           <div style={{ display: "flex", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
             <b>{o.id}</b>
-            <span style={{ color: o.status === "Delivered" ? "var(--up, #2f8a62)" : "var(--gold)" }}>{o.status}</span>
+            <span style={getStatusStyle(o.status)}>{formatStatus(o.status)}</span>
           </div>
           <p style={{ margin: "8px 0" }}>{o.item_text}</p>
           <div style={{ display: "flex", justifyContent: "space-between" }}>

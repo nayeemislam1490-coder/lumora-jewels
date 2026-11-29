@@ -267,7 +267,7 @@ const toProduct = (r) => ({
   id: r.id,
   name: r.name,
   name_bn: r.name_bn,
-  code: r.code,
+  code: String(r.code ?? r.product_code ?? r.sku ?? "").trim(),
   category: r.category,
   price: Number(r.price),
   oldPrice: r.old_price ? Number(r.old_price) : undefined,
