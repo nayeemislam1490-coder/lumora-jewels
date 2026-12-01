@@ -778,7 +778,7 @@ function Customers({ orders }) {
     const m = new Map();
     for (const o of orders) {
       const key =
-        String(o.phone || "").replace(/\D/g, "") || o.customer || o.id;
+        String(o.phone || "").replace(/\D/g, "").slice(-10) || o.customer || o.id;
       const c = m.get(key) || {
         name: o.customer,
         phone: o.phone,
@@ -946,10 +946,11 @@ function Analytics({ orders }) {
     valid.forEach((o) =>
       (Array.isArray(o.items) ? o.items : []).forEach((it) => {
         const qty = Number(it.qty) || 1;
-        const r = m.get(it.name) || { name: it.name, qty: 0, rev: 0 };
+        const key = it.id || it.name;
+        const r = m.get(key) || { name: it.name, qty: 0, rev: 0 };
         r.qty += qty;
         r.rev += (Number(it.price) || 0) * qty;
-        m.set(it.name, r);
+        m.set(key, r);
       })
     );
     return [...m.values()].sort((a, b) => b.qty - a.qty).slice(0, 5);

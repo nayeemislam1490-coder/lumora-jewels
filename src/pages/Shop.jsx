@@ -162,7 +162,7 @@ function ProductView({ id }) {
     e.currentTarget.style.setProperty("--zx", `${((e.clientX - r.left) / r.width) * 100}%`);
     e.currentTarget.style.setProperty("--zy", `${((e.clientY - r.top) / r.height) * 100}%`);
   };
-  const askText = encodeURIComponent(`Hi! I'm interested in ${p.name} (${p.code || "LJ"}).`);
+  const askText = encodeURIComponent(`Hi! I'm interested in ${p.name} ${p.code ? `(${p.code})` : ""}.`);
 
   return (
     <>
@@ -221,13 +221,16 @@ function ProductView({ id }) {
         <div className="pd">
           <div>
             <div className="gallery-main" onMouseMove={zoom}>
-              <img src={images[img]} alt={p.name} />
+              <img src={images[img]} alt={`${p.name} - Veloria House`} />
             </div>
-            {images.length > 1 && (
+            {p.video ? (
+                <video src={p.video} controls playsInline preload="metadata" style={{ width: "100%", borderRadius: 16, marginTop: 14, background: "#000" }} />
+              ) : null}
+              {images.length > 1 && (
               <div className="thumbs">
                 {images.map((src, i) => (
                   <button key={src} className={i === img ? "on" : ""} onClick={() => setImg(i)}>
-                    <img src={src} alt="" />
+                    <img src={src} alt={`${p.name} photo ${i + 1}`} />
                   </button>
                 ))}
               </div>
@@ -237,7 +240,6 @@ function ProductView({ id }) {
             <div className="crumbs">
               <Link to="/shop">{tr("nav.shop", "Shop")}</Link> {p.category ? <> / <Link to={`/shop?cat=${p.category}`}>{tr(`cat.${p.category.toLowerCase()}`, p.category)}</Link></> : ""}
             </div>
-            <span className="card-code">{p.code || "LJ-NEW"}</span>
             <h1>{p.name}</h1>
             <div className="price">
               <b>{money(p.price)}</b>
@@ -261,7 +263,7 @@ function ProductView({ id }) {
                 <span>{qty}</span>
                 <button onClick={() => setQty(qty + 1)}>+</button>
               </div>
-              <button className="btn btn-gold" style={{ flex: 1 }} onClick={addToCart}>
+              <button className="btn btn-gold" style={{ flex: 1 }} onClick={addToCart} disabled={p.stock === 0}>
                 {added ? tr("product.added", "Added ✓") : `${tr("product.addToCart", "Add to cart")} · ${money(lineTotal)}`}
               </button>
             </div>
@@ -276,7 +278,7 @@ function ProductView({ id }) {
               <div><b style={{ display: "block", color: "var(--gold-light)" }}>🔒 {tr("product.assureSecureTitle", "Secure Checkout")}</b><span style={{ fontSize: "12px", opacity: 0.85 }}>{tr("product.assureSecureSub", "Safe & encrypted order")}</span></div>
               <div><b style={{ display: "block", color: "var(--gold-light)" }}>💎 {tr("product.assureAuthTitle", "100% Authentic")}</b><span style={{ fontSize: "12px", opacity: 0.85 }}>{tr("product.assureAuthSub", "Certified quality finish")}</span></div>
               <div><b style={{ display: "block", color: "var(--gold-light)" }}>🚚 {tr("product.assureFastTitle", "Fast Delivery")}</b><span style={{ fontSize: "12px", opacity: 0.85 }}>{SITE.deliveryTime}</span></div>
-              <div><b style={{ display: "block", color: "var(--gold-light)" }}>🔄 {SITE.returnDays}-{tr("product.assureExchangeTitle", "Day Exchange")}</b><span style={{ fontSize: "12px", opacity: 0.85 }}>{tr("product.assureExchangeSub", "Gift-ready packaging")}</span></div>
+              <div><b style={{ display: "block", color: "var(--gold-light)" }}>🔄 {SITE.returnDays}-{tr("product.assureExchangeTitle", "Day Exchange")}</b><span style={{ fontSize: "12px", opacity: 0.85 }}>{tr("product.assureExchangeSub", "Easy and hassle-free")}</span></div>
             </div>
           </div>
         </div>
@@ -287,7 +289,7 @@ function ProductView({ id }) {
           <span>{tr("product.totalLabel", "Total")} ({qty} {qty > 1 ? tr("product.itemsPlural", "items") : tr("product.itemSingular", "item")})</span>
           <b>{money(lineTotal)}</b>
         </div>
-        <button type="button" className="btn btn-gold pd-sticky-btn" onClick={addToCart}>
+        <button type="button" className="btn btn-gold pd-sticky-btn" disabled={p.stock === 0} onClick={addToCart}>
           {added ? tr("product.added", "Added ✓") : tr("product.addToCart", "Add to cart")}
         </button>
       </div>

@@ -43,7 +43,7 @@ export function LangToggle() {
         borderRadius: 999,
         border: "1px solid var(--gold)",
         background: lang === code ? "var(--gold)" : "transparent",
-        color: lang === code ? "#121A33" : "var(--gold)",
+        color: lang === code ? "#1E4035" : "var(--gold)",
         fontWeight: 600,
         fontSize: 13,
         cursor: "pointer",

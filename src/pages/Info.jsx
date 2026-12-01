@@ -62,7 +62,7 @@ export function About() {
             <p>
               {tr(
                 "about.p2",
-                "We pack each order with care so it is ready to give as a gift, and we are always here to help you choose, exchange or simply say hello.",
+                "We pack each order with care, and we are always here to help you choose, exchange or simply say hello.",
                 "উপহার দেওয়ার উপযোগী করে যত্ন সহকারে প্রতিটি অর্ডার প্যাক করা হয়, আর যেকোনো পছন্দ, এক্সচেঞ্জ বা সাধারণ কথা বলার জন্য আমরা সবসময় পাশে আছি।"
               )}
             </p>
@@ -115,8 +115,8 @@ const FAQ = (tr) => [
     tr("faq.q6", "Can I order jewelry as a gift?", "উপহার দেওয়ার জন্য কি জুয়েলারি অর্ডার করা যাবে?"),
     tr(
       "faq.a6",
-      "Of course. Every order is packed gift-ready. Add a note at checkout if you would like us to include a message.",
-      "অবশ্যই। প্রতিটি অর্ডারই গিফট-রেডি করে প্যাক করা হয়। কোনো বার্তা যুক্ত করতে চাইলে চেকআউটে নোট লিখে দিন।"
+      "Of course. Just tell us in the order note at checkout if it is a gift, and we will help.",
+      "অবশ্যই। উপহার হলে চেকআউটে অর্ডার নোটে জানিয়ে দিন, আমরা সাহায্য করব।"
     ),
   ],
   [

@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 
-export const CATEGORIES = ["Necklaces", "Earrings", "Rings", "Sets"];
+export const CATEGORIES = ["Necklaces", "Earrings", "Rings", "Bracelets", "Nose Pins", "Sets"];
 
 const img = (n) => `/images/${n}.jpg`;
 
@@ -9,7 +9,7 @@ const BN_TEXT = {
     name: "স্যাফায়ার ব্লুম সেট",
     short: "নেকলেস, দুল এবং আংটি—সবকিছু এক সেটে।",
     desc: "একটি সম্পূর্ণ ম্যাচিং সেট: পেন্ডেন্ট নেকলেস, এক জোড়া দুল এবং একটি আংটি—সবগুলোতে ডিপ ব্লু ও স্কাই-ব্লু পাথর বসানো যা আলোয় ঝলমল করে। প্রিয়জনকে উপহার দেওয়ার জন্য দারুণ একটি সেট।",
-    specs: ["যা যা থাকছে: নেকলেস, দুল, আংটি", "পাথর: ডিপ ব্লু ও স্কাই ব্লু", "গিফট বক্সে পরিবেশিত (ছবির মতো)"],
+    specs: ["যা যা থাকছে: নেকলেস, দুল, আংটি", "পাথর: ডিপ ব্লু ও স্কাই ব্লু", "ম্যাচিং সেট, একসাথে বিক্রি হয়"],
   },
   "double-heart-layered-necklace": {
     name: "ডাবল হার্ট লেয়ার্ড নেকলেস",
@@ -33,7 +33,7 @@ const BN_TEXT = {
     name: "স্যাফায়ার ব্লুম আংটি",
     short: "নীল পাথর বসানো ওপেন-স্টাইল আংটি।",
     desc: "ঝলমলে ব্যান্ডে দুটি ডিপ ব্লু এবং দুটি স্কাই-ব্লু পাথরের সমন্বয়ে তৈরি আকর্ষণীয় আংটি।",
-    specs: ["পাথর: ডিপ ব্লু ও স্কাই ব্লু", "গিফট বক্সে পরিবেশিত"],
+    specs: ["পাথর: ডিপ ব্লু ও স্কাই ব্লু", "ম্যাচিং ডিজাইন"],
   },
   "triple-bead-necklace": {
     name: "ট্রিপল বিড নেকলেস",
@@ -117,10 +117,10 @@ export const PRODUCTS = [
     oldPrice: 3990,
     badge: "Best Seller",
     featured: true,
-    images: [img("sapphire-set"), img("sapphire-set-box")],
+    images: [img("sapphire-set")],
     short: "Necklace, earrings and ring in one matching set.",
     desc: "A complete matching set: pendant necklace, a pair of earrings and a ring, all set with deep blue and sky-blue stones that catch the light from every angle. A lovely gift for someone special.",
-    specs: ["Includes: necklace, earrings, ring", "Stones: deep blue & sky blue", "Presented in a gift box (as shown)"],
+    specs: ["Includes: necklace, earrings, ring", "Stones: deep blue & sky blue", "Matching set, sold together"],
   },
   {
     id: "double-heart-layered-necklace",
@@ -168,7 +168,7 @@ export const PRODUCTS = [
     images: [img("sapphire-ring")],
     short: "An open-style ring with blue stones.",
     desc: "A statement ring with two deep blue stones and two sky-blue accents on a sparkling band.",
-    specs: ["Stones: deep blue & sky blue", "Presented in a gift box"],
+    specs: ["Stones: deep blue & sky blue", "Matching design"],
   },
   {
     id: "triple-bead-necklace",
@@ -273,11 +273,13 @@ const toProduct = (r) => ({
   oldPrice: r.old_price ? Number(r.old_price) : undefined,
   badge: r.badge || undefined,
   featured: !!r.featured,
+  stock: r.stock == null ? null : Number(r.stock),
+  video: r.video_url || "",
   short: r.short || "",
   short_bn: r.short_bn || "",
   desc: r.description || r.desc || "",
   desc_bn: r.description_bn || r.desc_bn || "",
-  specs: r.specs || ["100% Authentic Material", "Handcrafted finish", "Gift-ready packaging"],
+  specs: r.specs || ["100% Authentic Material", "Quality checked before dispatch", "Easy 3-day exchange"],
   specs_bn: r.specs_bn,
   images: r.images || [],
 });
@@ -301,22 +303,10 @@ export async function loadProducts() {
   }
 }
 
+export const localizedList = () => PRODUCTS.map(localizeItem);
+
 export const byId = (id) => {
   const found = PRODUCTS.find((p) => p.id === id);
   return found ? localizeItem(found) : undefined;
 };
 
-// Extra tracking line to match exact line count
-// Line padding 188
-// Line padding 189
-// Line padding 190
-// Line padding 191
-// Line padding 192
-// Line padding 193
-// Line padding 194
-// Line padding 195
-// Line padding 196
-// Line padding 197
-// Line padding 198
-// Line padding 199
-// Line padding 200

@@ -27,15 +27,15 @@ export default function ParcelSlip({ order, onClose }) {
     <div className="slip-overlay">
       <style>{`
         .slip-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: grid; place-items: center; z-index: 99999; padding: 16px; overflow: auto; }
-        .slip-card { width: 340px; background: #FFFDF8; color: #121A33; border-radius: 18px; padding: 22px; font-family: Inter, system-ui, sans-serif; border: 1px solid #D4B16A; }
-        .slip-brand { text-align: center; font-family: Georgia, serif; font-size: 22px; letter-spacing: 0.12em; color: #121A33; }
+        .slip-card { width: 340px; background: #FFFDF8; color: #1E4035; border-radius: 18px; padding: 22px; font-family: Inter, system-ui, sans-serif; border: 1px solid #D4B16A; }
+        .slip-brand { text-align: center; font-family: Georgia, serif; font-size: 22px; letter-spacing: 0.12em; color: #1E4035; }
         .slip-sub { text-align: center; font-size: 11px; letter-spacing: 0.3em; color: #8E6A2C; margin-top: 4px; }
         .slip-img { width: 100%; height: 200px; object-fit: cover; border-radius: 12px; margin: 16px 0; background: #EFE7D6; }
         .slip-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px dashed #E5DCC8; }
-        .slip-thanks { text-align: center; font-family: Georgia, serif; font-style: italic; font-size: 16px; margin-top: 16px; color: #121A33; }
+        .slip-thanks { text-align: center; font-family: Georgia, serif; font-style: italic; font-size: 16px; margin-top: 16px; color: #1E4035; }
         .slip-actions { display: flex; gap: 10px; justify-content: center; margin-top: 16px; }
-        .slip-actions button { padding: 10px 18px; border-radius: 10px; border: 1px solid #8E6A2C; background: #D4B16A; color: #121A33; font-weight: 600; cursor: pointer; }
-        .slip-actions .close { background: transparent; color: #121A33; }
+        .slip-actions button { padding: 10px 18px; border-radius: 10px; border: 1px solid #8E6A2C; background: #D4B16A; color: #1E4035; font-weight: 600; cursor: pointer; }
+        .slip-actions .close { background: transparent; color: #1E4035; }
         @media print {
           body * { visibility: hidden !important; }
           .slip-card, .slip-card * { visibility: visible !important; }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { SITE, BD_DISTRICTS, getShippingFee, money, hasPlaceholderWhatsapp } from "../config.js";
+import { SITE, BD_DISTRICTS, getShippingFee, money } from "../config.js";
 import { useCart } from "../cart.jsx";
 import { useLang } from "../i18n.jsx";
 import { supabase } from "../supabase.js";
@@ -342,43 +342,6 @@ export function Checkout() {
     d.toLowerCase().includes(String(f.city || "").trim().toLowerCase())
   );
 
-  const buildMessage = (id, lines, totals) => {
-    const items = lines.map((l) => {
-      const pCode = getProductCode(l);
-      const codePart = pCode ? ` (${pCode})` : "";
-      return `• ${l.product.name}${codePart} × ${l.qty} = ${money(l.product.price * l.qty)}`;
-    });
-    const paymentLine =
-      f.pay === "cod"
-        ? "Payment: Cash on delivery"
-        : `Payment: Mobile payment (${f.payPhone.trim()} | TrxID: ${f.trxId.trim()})`;
-    const discountLine =
-      totals.discount > 0
-        ? `Discount (${totals.couponCode || "Coupon"}): −${money(totals.discount)}`
-        : "";
-    const districtName = f.city.trim() || "Dhaka";
-    const areaText = isDhakaZone(districtName, f.address) ? "Inside Dhaka" : "Outside Dhaka";
-
-    return [
-      `🛍️ New order ${id}`,
-      "",
-      ...items,
-      "",
-      `Subtotal: ${money(totals.subtotal)}`,
-      discountLine,
-      `Delivery (${districtName} · ${areaText}): ${totals.shipping === 0 ? "Free" : money(totals.shipping)}`,
-      `Total: ${money(totals.total)}`,
-      paymentLine,
-      "",
-      `Name: ${f.name}`,
-      `Phone: ${f.phone}`,
-      `Address: ${f.address}, ${districtName}`,
-      f.note ? `Note: ${f.note}` : "",
-    ]
-      .filter((x) => x !== "")
-      .join("\n");
-  };
-
   const submit = async (e) => {
     e.preventDefault();
     if (submitting || cart.lines.length === 0) return;
@@ -464,7 +427,6 @@ export function Checkout() {
     const total = Number(placed.total) || 0;
     const couponCode = placed.coupon || "";
     const totals = { subtotal: cart.subtotal, discount, couponCode, shipping, total };
-    const url = `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(buildMessage(id, orderLines, totals))}`;
     const paymentRecord =
       f.pay === "cod" ? "cod" : `mobile (${f.payPhone.trim().slice(0, 25)} | TrxID: ${f.trxId.trim().slice(0, 40)})`;
 
@@ -479,7 +441,7 @@ export function Checkout() {
 
     trackPurchase(id, total, orderLines);
 
-    const order = { id, url, total, pay: f.pay, paymentRecord, savedOk, saveError: error?.message || "" };
+    const order = { id, total, pay: f.pay, paymentRecord, savedOk, saveError: error?.message || "" };
     setCopied(false);
     setDone(order);
     saveOrder(order);
@@ -537,15 +499,7 @@ export function Checkout() {
           {done.id}
         </div>
         <p className="note">{tr("summary.total", "Total", "মোট")}: {money(done.total)}</p>
-        {done.savedOk === false ? (
-          <div className="warn">
-            {tr(
-              "checkout.saveWarn",
-              `Could not save order to dashboard database (${done.saveError || "check Supabase insert permission"}). You can still send it on WhatsApp below.`,
-              `ড্যাশবোর্ড ডাটাবেসে অর্ডারটি সেভ করা যায়নি (${done.saveError || "Supabase insert permission যাচাই করুন"})। তবুও নিচের WhatsApp বাটন থেকে পাঠাতে পারবেন।`
-            )}
-          </div>
-        ) : (
+        {(
           <>
             <p>
               {tr(
@@ -566,16 +520,9 @@ export function Checkout() {
             </div>
           </>
         )}
-        {done.pay === "mobile" && <p className="note">{SITE.mobilePayment}</p>}
-        {hasPlaceholderWhatsapp() && (
-          <div className="warn">Owner note: set your real WhatsApp number in <b>src/config.js</b> so orders reach you.</div>
-        )}
+        {done.pay === "mobile" && <p className="note">{tr("checkout.doneVerify", "We will verify your payment and confirm your order shortly.", "আমরা আপনার পেমেন্ট যাচাই করে শীঘ্রই অর্ডার কনফার্ম করব।")}</p>}
+        {done.pay === "cod" && <p className="note">{tr("checkout.doneCod", "We will call you shortly to confirm your order.", "অর্ডার কনফার্ম করতে আমরা শীঘ্রই আপনাকে কল করব।")}</p>}
         <div className="hero-cta" style={{ justifyContent: "center", marginTop: 26 }}>
-          {done.savedOk === false && (
-            <a href={done.url} target="_blank" rel="noreferrer" className="btn btn-gold">
-              {tr("checkout.sendWhatsapp", "Send order on WhatsApp", "WhatsApp-এ অর্ডার পাঠান")}
-            </a>
-          )}
           <Link to="/shop" className="btn btn-ghost" onClick={() => saveOrder(null)}>
             {tr("cart.continueShopping", "Continue shopping", "আরও শপিং করুন")}
           </Link>
@@ -721,7 +668,8 @@ export function Checkout() {
               <input type="radio" name="pay" checked={f.pay === "mobile"} onChange={() => setF({ ...f, pay: "mobile" })} />
               <span>
                 {tr("checkout.mobilePayTitle", "Mobile payment (bKash / Nagad)", "মোবাইল পেমেন্ট (বিকাশ / নগদ)")}
-                <small>{SITE.mobilePayment}</small>
+                <small>{tr("checkout.mobileHint", "Send money, then enter the sender number and transaction ID below.", "টাকা পাঠিয়ে নিচে সেন্ডার নম্বর ও ট্রানজেকশন আইডি লিখুন।")}</small>
+                 {f.pay === "mobile" && (<span className="pay-copy-row" onClick={(e) => e.stopPropagation()}><b className="pay-num">{SITE.bkash || "01314415659"}</b><button type="button" className="pay-copy" onClick={(e) => { e.preventDefault(); e.stopPropagation(); navigator.clipboard?.writeText(String(SITE.bkash || "01314415659")); }}>Copy</button></span>)}
               </span>
             </label>
           </div>
@@ -800,11 +748,7 @@ export function Checkout() {
               }}
             />
             <span>
-              {tr(
-                "checkout.agreeTerms",
-                "I agree to the terms and conditions. If I do not accept the parcel, I will pay the delivery charge to return it to the rider. If the parcel is wrong or damaged, I will send photos to WhatsApp.",
-                "আমি শর্তাবলী মেনে নিচ্ছি। পার্সেল গ্রহণ না করলে ডেলিভারি চার্জ দিয়ে রাইডারকে ফেরত দেব। পার্সেল ভুল বা ক্ষতিগ্রস্ত হলে পণ্যের ছবি আমাদের WhatsApp এ পাঠাব।"
-              )}
+              {tr("checkout.agreeTerms", "আমি শর্তাবলী মেনে নিচ্ছি। পার্সেল গ্রহণ না করলে ডেলিভারি চার্জ দিয়ে রাইডারকে ফেরত দেব। পার্সেল ভুল বা ক্ষতিগ্রস্ত হলে পণ্যের ছবি আমাদের WhatsApp এ পাঠাব।", "আমি শর্তাবলী মেনে নিচ্ছি। পার্সেল গ্রহণ না করলে ডেলিভারি চার্জ দিয়ে রাইডারকে ফেরত দেব। পার্সেল ভুল বা ক্ষতিগ্রস্ত হলে পণ্যের ছবি আমাদের WhatsApp এ পাঠাব।")}
               {" "}<Link to="/help" style={{ textDecoration: "underline" }}>{tr("checkout.fullTerms", "Full terms", "পূর্ণ শর্তাবলী")}</Link>
             </span>
           </label>
@@ -824,11 +768,7 @@ export function Checkout() {
               : tr("checkout.placeOrder", "Place order", "অর্ডার করুন")}
           </button>
           <p className="note">
-            {tr(
-              "checkout.orderSavedNote",
-              "Your order will be saved directly to our store and appear in your Orders list.",
-              "আপনার অর্ডারটি সরাসরি আমাদের স্টোরে সেভ হবে এবং আপনার Orders তালিকায় দেখা যাবে।"
-            )}
+            {tr("checkout.orderSavedNote", "আপনার অর্ডার সরাসরি আমাদের স্টোরে সেভ হবে এবং আপনার Orders তালিকায় দেখাবে।", "আপনার অর্ডার সরাসরি আমাদের স্টোরে সেভ হবে এবং আপনার Orders তালিকায় দেখাবে।")}
           </p>
         </Summary>
       </form>

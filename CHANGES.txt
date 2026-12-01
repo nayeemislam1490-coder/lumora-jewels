@@ -1,0 +1,64 @@
+Veloria House - cleanup and fixes
+
+1. Home page rewritten: banner first, soft category card, best sellers, trust strip, WhatsApp block, phone tab bar.
+   No 3D, no gsap. Uses the existing translation keys (works in EN and বাংলা).
+2. Removed unused 3D / animation code and libraries: Hero3D.jsx, HeroArt.jsx, three, gsap, @react-three/*.
+3. Removed unused and old files: home-v9.css, hero-mobile.css, App.css, assets/react.svg, assets/vite.svg,
+   assets/hero.png, .oxlintrc - Copy.json, MERGE-NOTES.txt, netlify.toml, public/vercel.json.
+4. package.json name changed from lumora-jewels to veloria-house.
+5. Added .gitattributes (* text=auto) so git stops showing whole-file changes for line endings.
+6. products.js: new export localizedList() for the home page.
+7. public/home-banner.png added (the NC184 banner).
+
+Kept on purpose: the cart and checkout storage keys still start with "lumora_" so saved carts are not lost.
+
+After copying these files:
+  npm install      (updates package-lock.json and removes the 3D packages)
+  npm run build
+  git add .
+  git commit -m "Cleanup and new home page"
+  git push
+
+8. Home hero now uses a model photo (public/home-hero.jpg) with the title, text and two buttons over it.
+   Featured grid shows 4 products.
+
+9. Favourites grid shows up to 8 products: featured ones first, then the rest of the list.
+
+10. Colour theme changed to the AuraGem style (cream, deep green, gold). Edit the colour variables at the top of src/theme-ivory.css to change it everywhere.
+
+11. Product trust boxes and help page cards/FAQ/policy blocks made readable with the new colours.
+
+12. Categories: Bracelets and Nose Pins added (home, shop, menu, dashboard product form, Bengali names).
+13. Dashboard: removed the non-working Notifications and Account buttons, removed the fake +৳0 growth figure,
+    removed Marketing, Online store and Point of sale from the menu.
+14. Stock: product form has a Stock field. Run stock-column.sql in Supabase first. Sold out shows on product cards and product page.
+
+15. Checkout payment text uses the bKash / Nagad numbers from Settings (falls back to the old number if Settings is empty).
+
+16. Telegram notification: each order is sent once and only within 30 minutes (run notified-column.sql, then paste notify-order-function.ts into the Supabase function).
+17. Analytics: products are grouped by product id, so a renamed product stays in one row.
+18. Customers: same person counted once, whatever the phone format (last 10 digits).
+
+19. Product add/edit no longer sends the old desc columns (fixes "Could not find the desc column").
+
+20. Darker grey text on light pages (product description, delivery line, small codes) for readability.
+
+21. Product highlights list, Questions/WhatsApp link and product trust boxes made readable on light background.
+
+22. Product price, product code, breadcrumb, materials and delivery line made darker for readability.
+
+23. Product videos: upload an MP4 (under 45 MB) in the dashboard add/edit form; shown on the product page. Run product-video.sql first.
+
+24. Round of fixes: checkout labels and notes darker; bKash number shown big with a Copy button; terms and order note in Bengali only;
+    old navy colours replaced; mobile header less crowded; home hero shorter and cropped to the necklace; 3 categories per row on phones;
+    categories without photos show a letter; mobile menu readable; related-products block readable.
+
+25. Categories: round premium tiles. 26. Home: new 'Our story' section with public/home-story.jpg (replace the file to change the picture).
+27. Checkout: bKash number only when Mobile payment is selected, smaller, with Copy. 28. Menu links readable; product price stronger.
+
+29. Supplier product codes (RI103, JS75...) no longer shown to customers (cards, home, product page). Codes still saved in the dashboard and sent in WhatsApp order text.
+30. Removed "gift-ready / gift box" claims (home, product page, About, FAQ, default specs, Sapphire sample data, dashboard default specs).
+31. index.html: og:url / og:image now point to veloriahouse.vercel.app, theme-color matches the green theme.
+32. Removed unused files: Hero3D.jsx, HeroArt.jsx, netlify.toml, public/vercel.json, public/hero-model.jpg, public/home-banner.png. Compressed home-hero.jpg and home-story.jpg.
+33. Product photos now have alt text. Removed junk padding comments from products.js. New dashboard products get VH- codes.
+34. Checkout: removed the WhatsApp order message/fallback button. Order stays on the site and shows the thank-you card; Telegram bot still gets the notification. Payment hints now tell customers to enter the trxID in the form.

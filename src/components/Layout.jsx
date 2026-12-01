@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { SITE, money } from "../config.js";
 import { useCart } from "../cart.jsx";
+import { CATEGORIES } from "../products.js";
 import { LangToggle, useLang } from "../i18n.jsx";
 
 function ScrollToTop() {
@@ -35,6 +36,28 @@ function BrandLogo({ size = 34, children }) {
   );
 }
 
+// Floating contact button: opens 4 options (call, report an issue, WhatsApp, Messenger)
+function FloatContact() {
+  const [open, setOpen] = useState(false);
+  const hello = encodeURIComponent(`Hi ${SITE.name}, I need help with an order.`);
+  const report = encodeURIComponent(`Hi ${SITE.name}, I want to report an issue with my order.`);
+  const messenger = SITE.facebook || "https://www.facebook.com/";
+  return (
+    <div className={`fc ${open ? "open" : ""}`}>
+      <div className="fc-panel">
+        <a className="fc-item" href={`tel:${String(SITE.phone).replace(/\s/g, "")}`}>Call</a>
+        <a className="fc-item" href={`https://wa.me/${SITE.whatsapp}?text=${report}`} target="_blank" rel="noreferrer">Report an issue</a>
+        <a className="fc-item" href={`https://wa.me/${SITE.whatsapp}?text=${hello}`} target="_blank" rel="noreferrer">WhatsApp</a>
+        <Link className="fc-item" to="/profile" onClick={() => setOpen(false)}>My profile</Link>
+        <a className="fc-item" href={messenger} target="_blank" rel="noreferrer">Messenger</a>
+      </div>
+      <button type="button" className="fc-btn" aria-label="Contact us" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {open ? "×" : "Chat"}
+      </button>
+    </div>
+  );
+}
+
 function Header() {
   const [open, setOpen] = useState(false);
   const { count } = useCart();
@@ -57,11 +80,15 @@ function Header() {
           </BrandLogo>
         </Link>
         <nav className={`nav ${open ? "open" : ""}`}>
-          <NavLink to="/" end>{tr("nav.home", "Home")}</NavLink>
-          <NavLink to="/shop">{tr("nav.shop", "Shop")}</NavLink>
-          <NavLink to="/about">{tr("nav.about", "Our Story")}</NavLink>
-          <NavLink to="/help">{tr("nav.help", "Help Center")}</NavLink>
-          <NavLink to="/contact">{tr("nav.contact", "Contact")}</NavLink>
+          <>
+              <NavLink to="/" end>{tr("nav.home", "Home")}</NavLink>
+              <NavLink to="/shop">{tr("nav.shop", "Shop")}</NavLink>
+              <NavLink to="/about">{tr("nav.about", "Our Story")}</NavLink>
+              <NavLink to="/help">{tr("nav.help", "Help Center")}</NavLink>
+              <NavLink to="/contact">{tr("nav.contact", "Contact")}</NavLink>
+              <NavLink to="/orders">My orders</NavLink>
+              <NavLink to="/profile">Profile</NavLink>
+          </>
         </nav>
         <div className="header-actions">
           <LangToggle />
@@ -109,6 +136,8 @@ function Footer() {
               <li><Link to="/shop?cat=Earrings">{tr("cat.earrings", "Earrings")}</Link></li>
               <li><Link to="/shop?cat=Rings">{tr("cat.rings", "Rings")}</Link></li>
               <li><Link to="/shop?cat=Sets">{tr("cat.sets", "Sets")}</Link></li>
+              <li><Link to="/shop?cat=Bracelets">{tr("cat.bracelets", "Bracelets")}</Link></li>
+              <li><Link to="/shop?cat=Nose Pins">{tr("cat.nosepins", "Nose Pins")}</Link></li>
             </ul>
           </div>
           <div>
@@ -180,18 +209,7 @@ function FloatingWhatsApp() {
           .wa-float svg { width: 26px; height: 26px; }
         }
       `}</style>
-      <a
-        href={`https://wa.me/${SITE.whatsapp}?text=${text}`}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Chat on WhatsApp"
-        className="wa-float"
-      >
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.1 14.9l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 0 1 12 4zm-3.1 4.2c-.2 0-.5 0-.7.3-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.2 5 4.4 2.5 1 3 .8 3.5.7.5-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4l-1.9-.9c-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5z" />
-        </svg>
-        <span>WhatsApp</span>
-      </a>
+      <FloatContact />
     </>
   );
 }

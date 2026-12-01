@@ -73,7 +73,6 @@ export default function ProductCard({ p }) {
           {p.images[1] && <img className="second" src={p.images[1]} alt="" loading="lazy" />}
         </Link>
         <div className="card-body">
-          <span className="card-code">{p.code}</span>
           <Link to={`/product/${p.id}`} className="card-name">
             {p.name}
           </Link>
@@ -81,8 +80,8 @@ export default function ProductCard({ p }) {
             <b>{money(p.price)}</b>
             {p.oldPrice && <s>{money(p.oldPrice)}</s>}
           </div>
-          <button className="card-add" onClick={() => cart.add(p.id, 1)}>
-            {tr("product.addToCart", "Add to cart")}
+          <button className="card-add" disabled={p.stock === 0} onClick={() => cart.add(p.id, 1)}>
+            {p.stock === 0 ? "Sold out" : tr("product.addToCart", "Add to cart")}
           </button>
         </div>
       </article>

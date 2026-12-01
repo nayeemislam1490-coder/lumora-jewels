@@ -1,292 +1,320 @@
-/* Ivory theme v2: light page, navy hero and footer.
-   Load LAST (after index.css and all home css). Replace the old theme-ivory.css with this file. */
+/* Veloria House theme, based on the AuraGem reference:
+   cream page, deep green dark blocks, warm gold accents.
+   Load LAST (after index.css). Colours are set once here. */
 
 :root {
-  --ivory-page: #F7F1E3;
-  --ivory-card: #FFFDF8;
-  --ivory-line: rgba(18, 26, 51, 0.14);
-  --ink: #161C33;
-  --ink-soft: #4B5063;
-  --gold-ink: #8E6A2C;
+  --cream: #F7F1EA;          /* page background */
+  --cream-card: #FFFCF7;     /* cards and boxes */
+  --cream-deep: #EFE6D8;     /* image background */
+  --navy: #1E4035;           /* dark green block colour (used by the home page too) */
+  --green-deep: #15302A;     /* footer and darkest areas */
+  --gold: #C9A46A;           /* accents, buttons */
+  --gold-ink: #8A6A34;       /* gold text on light backgrounds */
+  --ink: #1F2A24;            /* main text on light backgrounds */
+  --ink-soft: #3B4640;       /* small text */
+  --ivory: #F7F1EA;          /* text on dark backgrounds */
+  --line: rgba(31, 42, 36, 0.12);
 }
 
-/* 1) The whole page is light with dark ink text */
-html, body { background: var(--ivory-page) !important; color: var(--ink) !important; }
+/* Page */
+html, body { background: var(--cream) !important; color: var(--ink) !important; }
 body * { color: inherit; }
-body.lang-bn, body.lang-bn * {
-  font-family: "Noto Sans Bengali", system-ui, sans-serif !important;
-  line-height: 1.65;
-}
 
-/* 2) Plain headings and text on light sections */
-main h1, main h2, main h3, main h4, main p, main li, main span, main small, main b, main label {
-  color: var(--ink);
-}
+/* Headings and text on light sections */
+main h1, main h2, main h3, main h4, main p, main li, main span, main small, main b, main label { color: var(--ink); }
 main em, .title em, .home-head h2 em { color: var(--gold-ink) !important; }
-.eyebrow, .home-kicker, .best-price, .home-viewall, .view-all { color: var(--gold-ink) !important; }
-.lead, .note, .best-code, .home-trust span { color: var(--ink-soft) !important; }
+.eyebrow, .home-kicker, .hr-kicker, .best-price, .home-viewall, .view-all, .hr-viewall { color: var(--gold-ink) !important; }
+.lead, .note, .best-code, .home-trust span, .hr-code { color: var(--ink-soft) !important; }
 
-/* 3) Keep the hero and footer navy with light text (these are the dark blocks) */
-.hero, .hero * { color: #F7F1E3; }
-.hero { background: linear-gradient(180deg, #121A33 0%, #0B1020 100%) !important; }
-.hero h1 em, .hero em { color: #F1DDA5 !important; }
-.hero p { color: #C9C2AE !important; }
-.footer, .footer * { color: #F7F1E3; }
-.footer { background: #0B1020 !important; }
-.footer a { color: #C9C2AE; }
+/* Dark blocks: hero, footer, WhatsApp, cart summary, tab bar */
+.hero, .hero *, .hr-hero-text, .hr-hero-text * { color: var(--ivory); }
+.hero, .hr-hero::after { background: linear-gradient(180deg, #1E4035 0%, #15302A 100%); }
+.hr-hero::after { background: linear-gradient(90deg, rgba(21,48,42,0.85) 0%, rgba(21,48,42,0.35) 55%, rgba(21,48,42,0) 80%) !important; }
+.footer, .footer * { color: var(--ivory); }
+.footer { background: var(--green-deep) !important; }
+.footer a { color: #D9CDB6; }
+.home-wa, .cta-band { background: var(--cream) !important; color: var(--ink) !important; }
+.hr-help { background: var(--navy); color: var(--ivory); }
+.hr-help h2, .hr-help p, .hr-help .hr-kicker { color: var(--ivory) !important; }
+.hr-help h2 em { color: #E8C88C !important; }
+.hr-help .hr-kicker { color: var(--gold) !important; }
 
-/* 4) WhatsApp / help block: plain light, no grey glow */
-.home-wa, .cta-band { background: var(--ivory-page) !important; color: var(--ink) !important; }
-.home-wa h2, .home-wa p, .cta-band h2, .cta-band p { color: var(--ink) !important; }
-.home-wa h2 em, .cta-band h2 em { color: var(--gold-ink) !important; }
-
-/* 5) Cards, product tiles, trust boxes */
-.card, .product-card, .best-card, .feature, .story-img, .home-cats, .home-trust,
+/* Cards and product tiles */
+.card, .product-card, .best-card, .feature, .story-img, .home-cats, .home-trust, .hr-cats,
 .card-img, .gallery-main, .product-info, .trust-box {
-  background: var(--ivory-card) !important;
-  border-color: var(--ivory-line) !important;
+  background: var(--cream-card) !important;
+  border-color: var(--line) !important;
   color: var(--ink) !important;
 }
 .best-card *, .product-card *, .card * { color: var(--ink); }
-.best-card .best-code, .product-card .code, .card .code { color: var(--ink-soft) !important; }
-.best-card .best-price, .product-card .price, .card .price { color: var(--gold-ink) !important; font-weight: 600; }
-.best-img, .card-img { background: #EFE7D6 !important; }
+.best-img, .card-img, .hr-card-img, .hr-cat-img, .line img { background: var(--cream-deep) !important; }
 
-/* 6) Buttons on light background */
-.btn-ghost, .btn-outline, .buy-now, .btn-secondary {
+/* Buttons */
+.btn-gold, .hr-btn:not(.ghost) { background: var(--gold) !important; color: var(--green-deep) !important; border: none; }
+.btn-ghost, .btn-outline, .buy-now, .btn-secondary, .hr-btn.ghost {
   color: var(--ink) !important;
-  border-color: var(--gold-ink) !important;
+  border: 1px solid var(--gold-ink) !important;
   background: transparent !important;
 }
-.btn-gold { color: #161C33 !important; }
-.btn-gold:hover, .btn-ghost:hover { opacity: 0.9; }
+.hr-hero-btns .hr-btn.ghost, .summary .btn-ghost, .summary button.btn-ghost { color: var(--ivory) !important; border-color: var(--gold) !important; }
 
-/* 7) Category pills and trust strip */
-.home-cat { color: var(--ink) !important; }
-.home-cat-ico { background: var(--ivory-card) !important; border-color: var(--gold-ink) !important; }
-.home-trust b { color: var(--gold-ink) !important; }
+/* Category and trust */
+.home-cat, .hr-cat { color: var(--ink) !important; }
+.hr-cat-name { color: var(--ink) !important; }
+.home-trust b, .hr-trust b { color: var(--gold-ink) !important; }
+.hr-trust > div + div { border-color: var(--line) !important; }
 
-/* 8) Form fields */
+/* Forms */
 input, textarea, select, .select {
-  background: var(--ivory-card) !important;
+  background: var(--cream-card) !important;
   color: var(--ink) !important;
-  border-color: var(--ivory-line) !important;
+  border-color: var(--line) !important;
 }
-input::placeholder, textarea::placeholder { color: #8A8F9E !important; }
+input::placeholder, textarea::placeholder { color: #8A9189 !important; }
 
-/* 9) Product page detail text */
+/* Cart and checkout: summary is dark green, item rows are light */
+.summary { background: var(--navy) !important; color: var(--ivory) !important; border-color: rgba(201,164,106,0.25) !important; }
+.summary * { color: var(--ivory) !important; }
+.summary .sum-row.total b, .summary b { color: #E8C88C !important; }
+.summary .btn-gold, .summary button.btn-gold { color: var(--green-deep) !important; }
+.summary input, .summary .discount-input { background: rgba(255,255,255,0.06) !important; color: var(--ivory) !important; border-color: rgba(201,164,106,0.35) !important; }
+.summary input::placeholder { color: #B5BDB5 !important; }
+.line { background: var(--cream-card) !important; color: var(--ink) !important; border-color: var(--line) !important; }
+.line * { color: var(--ink) !important; }
+.line .price, .line b { color: var(--gold-ink) !important; }
+
+/* Phone tab bar */
+.home-tabbar, .hr-tabbar { background: var(--green-deep) !important; }
+.home-tabbar a, .hr-tabbar a { color: #B9C2B8 !important; }
+.home-tabbar a.active, .hr-tabbar a.on, .hr-tabbar a.active { color: var(--gold) !important; }
+
+/* Cart button in the header: gold like the other buttons */
+.header-cart, .cart-btn, [class*="cart-pill"] { background: var(--navy) !important; color: var(--ivory) !important; }
+
+/* Product page text */
 .product-page h1, .product-page h2, .product-page p, .product-page li { color: var(--ink) !important; }
 .product-page .price { color: var(--gold-ink) !important; }
 
-/* 10) Phone tab bar stays dark for contrast */
-.home-tabbar { background: #0B1020 !important; }
-.home-tabbar a { color: #A9A394 !important; }
-.home-tabbar a.active { color: #D4B16A !important; }
+/* Product page: trust boxes under the buy button (light cards, readable text) */
+.assure div { background: var(--cream-card) !important; border-color: var(--line) !important; }
+.assure b { color: var(--gold-ink) !important; }
+.assure span { color: var(--ink-soft) !important; }
 
-/* 11) Cart and checkout: the summary box stays dark navy, the item rows stay light.
-   Classes come from CartCheckout.jsx: .summary, .sum-row, .line, .line-right */
-.summary {
-  background: #121A33 !important;
-  color: #F7F1E3 !important;
-  border-color: rgba(212, 177, 106, 0.22) !important;
+/* Help page: dark green info cards and FAQ items, with light text */
+.info-card { background: var(--navy) !important; border-color: rgba(201, 164, 106, 0.3) !important; }
+.info-card h4, .info-card h3 { color: #E8C88C !important; }
+.info-card p, .info-card span, .info-card a, .info-card div { color: var(--ivory) !important; }
+.faq-item { background: var(--navy) !important; border: 1px solid rgba(201, 164, 106, 0.25) !important; border-radius: 14px; margin-bottom: 10px; }
+.faq-q, .faq-q span, .faq-q b { color: var(--ivory) !important; background: transparent !important; }
+.faq-q i { color: var(--gold) !important; }
+.faq-a, .faq-a p { color: #DCD3BF !important; }
+
+/* Help page: policy blocks (the Bengali text boxes) on light cards */
+.prose > div { background: var(--cream-card) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; border-radius: 16px; padding: 22px; margin-bottom: 14px; }
+.prose > div h2, .prose > div h3, .prose > div b, .prose > div h4 { color: var(--ink) !important; }
+.prose > div p, .prose > div li { color: var(--ink-soft) !important; }
+
+/* Readability: product description, delivery line and old price were too light on the cream background */
+.lead, .note, .best-code, .hr-code, .hr-cat-name { color: #3B4640 !important; }
+s, del, .old-price, .price-old { color: #6E746D !important; }
+
+/* List items on light pages (product highlights like "100% Authentic Material") */
+li { color: var(--ink) !important; }
+/* Dark areas must keep light text: these come after the rule above, so they win */
+.footer li, .footer *, .summary li, .summary *, .hr-tabbar *, .hr-help li, .hr-help * { color: var(--ivory) !important; }
+.hr-tabbar a { color: #B9C2B8 !important; }
+.hr-tabbar a.on { color: var(--gold) !important; }
+
+/* "Questions? Ask us on WhatsApp" link on light pages */
+a[href*="wa.me"]:not(.footer a):not(.hr-btn):not(.hr-help a) { color: var(--gold-ink) !important; text-decoration: underline; }
+
+/* Product page trust boxes (Secure Checkout, Fast Delivery...) */
+[class*="assure"], [class*="trust"], [class*="perk"] { background: var(--cream-card) !important; }
+[class*="assure"] *, [class*="trust"] *, [class*="perk"] * { color: var(--ink) !important; }
+[class*="assure"] span, [class*="trust"] span, [class*="perk"] span { color: var(--ink-soft) !important; }
+
+/* Product page: price, codes, breadcrumb, materials and delivery line were too faint on the cream background */
+[class*="price"] { color: var(--gold-ink) !important; font-weight: 600; }
+.summary [class*="price"], .summary [class*="price"] * { color: #E8C88C !important; }
+[class*="crumb"], [class*="sku"], [class*="code"], [class*="material"], [class*="delivery"], [class*="meta"], [class*="subtitle"] {
+  color: #3B4640 !important;
 }
-.summary * { color: #F7F1E3 !important; }
-.summary .sum-row.total b, .summary b { color: #F1DDA5 !important; }
-.summary .btn-gold, .summary button.btn-gold { color: #161C33 !important; }
-.summary .btn-ghost, .summary button.btn-ghost { color: #F7F1E3 !important; border-color: #D4B16A !important; }
-.summary input, .summary .discount-input {
-  background: rgba(255, 255, 255, 0.06) !important;
-  color: #F7F1E3 !important;
-  border-color: rgba(212, 177, 106, 0.3) !important;
-}
-.summary input::placeholder { color: #A9A394 !important; }
+.summary [class*="delivery"], .summary [class*="code"] { color: var(--ivory) !important; }
 
-.line {
-  background: var(--ivory-card) !important;
-  color: var(--ink) !important;
-  border-color: var(--ivory-line) !important;
-}
-.line * { color: var(--ink) !important; }
-.line .price, .line b { color: var(--gold-ink) !important; }
-.line img { background: #EFE7D6; }
+/* ===== Round of fixes ===== */
+/* Checkout labels, notes and small text: darker and a little bigger */
+.form-title, .field label, .form label, label { color: var(--ink) !important; font-weight: 500; }
+.note { font-size: 0.95rem !important; color: var(--ink-soft) !important; }
+.pay small { color: var(--ink-soft) !important; font-size: 0.9rem; }
+.pay-copy-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.pay-num { font-size: 1.35rem; letter-spacing: 0.06em; color: var(--ink); background: var(--cream-card); border: 1px solid var(--gold); border-radius: 10px; padding: 6px 12px; user-select: all; }
+.pay-copy { padding: 8px 16px; border-radius: 999px; border: none; background: var(--gold); color: var(--green-deep); font-weight: 600; cursor: pointer; }
 
-/* Order success page contrast */
-.success h2, .success p { color: var(--ink); }
-.success .order-no { color: var(--gold-ink) !important; font-weight: 700; }
-.success .btn-ghost { color: var(--ink); border-color: var(--gold-ink); }
-.success .note { color: var(--ink-soft); }
+/* Cart / checkout summary: keep it dark and readable, placeholder too */
+.summary, .summary * { color: var(--ivory) !important; }
+.summary input::placeholder, .summary input::-webkit-input-placeholder { color: #D9D2C0 !important; opacity: 1; }
+.summary .pay-num { color: var(--ink) !important; }
+.summary .pay-copy { color: var(--green-deep) !important; }
 
-/* Complete contrast lock across Home, Shop, Product detail, specs, assure & dark blocks */
-.home-v4,
-.home-v4 .section,
-.home-v4 .section.alt,
-.home-v4 .home-best,
-.home-v4 .home-wa {
-  background: var(--ivory-page) !important;
-  color: var(--ink) !important;
-}
+/* Product page: related products block, text readable on cream */
+[class*="related"], [class*="also"] { background: var(--cream) !important; }
+[class*="related"] h2, [class*="related"] h3, [class*="related"] p, [class*="related"] span, [class*="also"] h2, [class*="also"] h3, [class*="also"] span, [class*="also"] p { color: var(--ink) !important; }
+[class*="related"] em, [class*="also"] em { color: var(--gold-ink) !important; }
 
-.home-v4 h1, .home-v4 h2, .home-v4 h3, .home-v4 h4,
-.home-v4 p, .home-v4 span, .home-v4 a, .home-v4 b, .home-v4 small,
-.best-card, .best-card *, .best-meta, .best-meta *,
-.home-cat, .home-cat *,
-.home-trust, .home-trust * {
-  color: var(--ink) !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
+/* Mobile menu: readable links on the dark panel */
+.nav.open { background: var(--green-deep) !important; }
+.nav.open a { color: var(--ivory) !important; }
 
-.home-v4 .eyebrow,
-.home-v4 .home-kicker,
-.home-v4 .home-viewall,
-.home-v4 h2 em,
-.home-v4 .title em,
-.best-price,
-.home-trust b {
-  color: var(--gold-ink) !important;
-}
-
-.best-code,
-.home-trust span,
-.home-v4 .home-wa p,
-.home-v4 .story p {
-  color: var(--ink-soft) !important;
-}
-
-/* Product page (.pd), specs, assure & buttons on light surface */
-.pd, .pd h1, .pd h2, .pd h3, .pd h4, .pd p, .pd span, .pd div, .pd a, .pd label,
-.specs, .specs li, .specs li *,
-.assure, .assure div, .assure span, .assure p,
-.crumbs, .crumbs a, .crumbs span,
-.card-code, .card-name, .pd-desc, .note {
-  color: var(--ink) !important;
-  opacity: 1 !important;
-  visibility: visible !important;
+/* Mobile header: less crowded */
+@media (max-width: 760px) {
+  .header-in { gap: 6px; }
+  .header-actions { gap: 6px; }
+  .cart-link .t { display: none; }
+  .logo { font-size: 0.85rem; letter-spacing: 0.04em; }
+  .logo svg, .logo img { width: 26px; height: 26px; }
+  .lang-toggle, .lang { padding: 4px 8px !important; font-size: 11px !important; }
 }
 
-.pd .price, .pd .price *, .price b, .assure b {
-  color: var(--gold-ink) !important;
+/* Home hero on phones: shorter, and the picture is cropped to show the necklace */
+@media (max-width: 760px) {
+  .hr-hero { height: 58vh !important; min-height: 420px !important; }
+  .hr-hero-img { object-position: 50% 68% !important; }
 }
 
-.assure {
-  background: var(--ivory-card) !important;
-  border-color: var(--ivory-line) !important;
+/* Home categories on phones: three per row */
+@media (max-width: 760px) {
+  .hr-cats { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 14px 6px; }
+  .hr-cat-img { width: 84px !important; height: 84px !important; margin: 0 auto; }
+  .hr-cat-name { font-size: 10px !important; }
+}
+.hr-cat-fallback { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-family: var(--serif, Georgia, serif); font-size: 2rem; color: var(--gold-ink); background: var(--cream-deep); }
+
+
+/* ===== Premium categories, story block, menu, price, bKash box ===== */
+.hr-cats { border-radius: 26px !important; padding: 22px 14px !important; }
+.hr-cat-img { border-radius: 50% !important; border: 2px solid var(--gold) !important; padding: 3px; background: var(--cream-card) !important; }
+.hr-cat-img img { border-radius: 50%; }
+.hr-cat-name { font-family: var(--serif, Georgia, serif); font-size: 0.95rem !important; letter-spacing: 0.12em !important; text-transform: uppercase; color: var(--green-deep) !important; }
+@media (max-width: 760px) {
+  .hr-cats { grid-template-columns: repeat(3, 1fr) !important; gap: 18px 8px !important; }
+  .hr-cat-img { width: 88px !important; height: 88px !important; }
 }
 
-.pd .btn-ghost, .pd a.btn-ghost, .pd button.btn-ghost {
-  color: var(--ink) !important;
-  border-color: var(--gold-ink) !important;
-  background: transparent !important;
+.hr-story { display: grid; gap: 22px; max-width: 1100px; margin: 56px auto 0; padding: 0 16px; align-items: center; }
+.hr-story-img { border-radius: 22px; overflow: hidden; aspect-ratio: 4 / 5; background: var(--cream-deep); }
+.hr-story-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hr-story-text h2 { font-family: var(--serif, Georgia, serif); font-weight: 500; font-size: 1.9rem; margin: 6px 0 12px; color: var(--green-deep); }
+.hr-story-text p { color: var(--ink-soft); line-height: 1.7; margin: 0 0 20px; }
+@media (min-width: 761px) { .hr-story { grid-template-columns: 1fr 1fr; } }
+
+/* Menu links must be readable on the dark panel */
+.nav a { opacity: 1 !important; }
+.nav.open a { color: var(--ivory) !important; }
+
+/* Product price: stronger and bigger */
+[class*="price"] { color: #7A5A22 !important; font-weight: 700 !important; }
+
+/* bKash number box: small and simple */
+.pay-num { font-size: 1rem !important; padding: 4px 10px !important; letter-spacing: 0.04em !important; }
+.pay-copy { padding: 6px 12px !important; font-size: 13px; }
+
+/* ===== Menu links: force light text on the dark mobile panel ===== */
+header .nav a, header .nav a * { color: #F7F1EA !important; opacity: 1 !important; }
+header .nav a.active, header .nav a[aria-current="page"] { color: #E8C88C !important; }
+header .nav.open { background: #15302A !important; }
+
+/* ===== Categories: 4 on top, 2 below, premium tiles ===== */
+@media (max-width: 760px) {
+  .hr-cats { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 18px 6px !important; padding: 20px 10px !important; }
+  .hr-cat { min-width: 0; }
+  .hr-cat:nth-child(n+5) { grid-column: span 2; }
+  .hr-cat-img { width: 76px !important; height: 76px !important; margin: 0 auto; }
+  .hr-cat-name { font-size: 9px !important; letter-spacing: 0.1em !important; text-align: center; }
+}
+@media (min-width: 761px) {
+  .hr-cats { display: grid !important; grid-template-columns: repeat(6, 1fr) !important; }
 }
 
-.btn-gold, .pd .btn-gold, .pd-sticky-btn {
-  color: #161C33 !important;
+/* ===== Menu panel: every element inside the menu gets the light colour (covers inner spans and the open state) ===== */
+header .nav, header .nav * { color: #F7F1EA !important; -webkit-text-fill-color: #F7F1EA !important; text-shadow: none !important; }
+header .nav a.active, header .nav a.active *, header .nav a[aria-current="page"] { color: #E8C88C !important; -webkit-text-fill-color: #E8C88C !important; }
+header .nav.open { opacity: 1 !important; background: #15302A !important; }
+header .nav { transition: none !important; }
+header .nav a { transition: none !important; }
+
+/* ===== Category tiles: square corners, animated (the active one grows and its photo changes) ===== */
+.hr-cat-img { border-radius: 18px !important; border: 1px solid var(--gold) !important; padding: 0 !important; overflow: hidden; transition: transform .7s ease, box-shadow .7s ease; }
+.hr-cat-img img { width: 100%; height: 100%; object-fit: cover; display: block; animation: hrFade .8s ease; }
+@keyframes hrFade { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: scale(1); } }
+.hr-cat.is-active .hr-cat-img { transform: scale(1.12); box-shadow: 0 14px 30px rgba(21,48,42,0.25); border-color: #C9A46A !important; }
+.hr-cat.is-active .hr-cat-name { color: var(--gold-ink) !important; }
+.hr-cat-name { transition: color .5s ease; }
+@media (prefers-reduced-motion: reduce) { .hr-cat-img, .hr-cat-img img { transition: none; animation: none; } }
+
+/* ===== Floating contact button with 4 options ===== */
+.fc { position: fixed; right: 16px; bottom: 16px; z-index: 95; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.fc-btn { width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--green-deep); color: var(--gold); font-weight: 700; font-size: 13px; letter-spacing: 0.04em; box-shadow: 0 10px 24px rgba(21,48,42,0.35); cursor: pointer; }
+.fc-panel { display: none; flex-direction: column; align-items: flex-end; gap: 8px; }
+.fc.open .fc-panel { display: flex; }
+.fc-item { background: var(--cream-card); color: var(--ink) !important; border: 1px solid var(--gold); border-radius: 999px; padding: 10px 16px; text-decoration: none; font-weight: 600; box-shadow: 0 6px 16px rgba(0,0,0,0.12); white-space: nowrap; }
+
+/* ===== Mobile menu: tabs for Categories and Menu ===== */
+.drawer-tabs, .drawer-cats { display: none; }
+@media (max-width: 760px) {
+  .nav.open .drawer-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 0 14px; }
+  .drawer-tabs button { padding: 10px; border-radius: 999px; border: 1px solid var(--gold); background: transparent; color: var(--ivory); font-weight: 600; }
+  .drawer-tabs button.on { background: var(--gold); color: var(--green-deep); }
+  .nav.open .drawer-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .drawer-cats a { color: var(--ivory) !important; border-bottom: 1px solid rgba(201,164,106,0.25); padding: 10px 0; }
 }
 
-/* Dark blocks must always keep light ivory / gold-light text */
-.hero, .hero *,
-.hero h1, .hero h2, .hero p, .hero span, .hero a, .hero b, .hero small, .hero button,
-.footer, .footer *,
-.footer a, .footer li, .footer p, .footer h5,
-.summary, .summary *,
-.pd-sticky-bar, .pd-sticky-bar *,
-.home-tabbar, .home-tabbar a {
-  visibility: visible !important;
+/* ===== Hero slideshow ===== */
+.hr-hero { position: relative; }
+.hr-hero-img { position: absolute !important; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.4s ease; }
+.hr-hero-img.is-on { opacity: 1; }
+.hr-hero-text { position: relative; z-index: 2; }
+
+/* ===== Track order page ===== */
+.track-page { padding: 40px 16px 90px; max-width: 560px; }
+.track-form { display: grid; gap: 12px; margin-top: 18px; }
+.track-form input { padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--cream-card); color: var(--ink); font: inherit; }
+.track-result { margin-top: 18px; padding: 18px; border-radius: 16px; }
+
+
+/* ===== Menu panel: light cream with dark text, so every link is readable ===== */
+header .nav.open { background: var(--cream) !important; }
+header .nav.open a, header .nav.open a * { color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; opacity: 1 !important; border-bottom-color: var(--line) !important; }
+header .nav.open a.active, header .nav.open a.active * { color: var(--gold-ink) !important; -webkit-text-fill-color: var(--gold-ink) !important; }
+header .nav.open .drawer-tabs button { color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; border-color: var(--gold); }
+header .nav.open .drawer-tabs button.on { background: var(--gold) !important; color: var(--green-deep) !important; -webkit-text-fill-color: var(--green-deep) !important; }
+header .nav.open .drawer-cats a { color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; }
+
+/* ===== Profile page ===== */
+.profile-page { padding: 40px 16px 90px; max-width: 560px; }
+.profile-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0; }
+.profile-tabs button { padding: 10px; border-radius: 999px; border: 1px solid var(--gold); background: transparent; color: var(--ink); font-weight: 600; }
+.profile-tabs button.on { background: var(--gold); color: var(--green-deep); }
+.profile-card { padding: 18px; border-radius: 16px; display: grid; gap: 8px; }
+.profile-sub { margin: 26px 0 10px; font-family: var(--serif, Georgia, serif); font-weight: 500; }
+.profile-order { padding: 14px 16px; border-radius: 14px; margin-bottom: 10px; }
+.profile-order-top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+/* ===== Chat button sits above the bottom tab bar on phones, so the Profile tab stays visible ===== */
+@media (max-width: 760px) {
+  .fc { bottom: 92px; right: 14px; }
 }
 
-.hero, .hero *,
-.hero h1, .hero h2, .hero span, .hero a, .hero b, .hero small, .hero button,
-.footer, .footer *, .footer li, .footer p, .footer h5,
-.summary, .summary *,
-.pd-sticky-bar, .pd-sticky-bar span {
-  color: #F7F1E3 !important;
-}
 
-.hero h1 em, .hero em,
-.hero .hero-stats b, .home-v4 .hero-facts b,
-.summary .sum-row.total b, .summary b,
-.pd-sticky-bar b,
-.footer h5 {
-  color: #F1DDA5 !important;
-}
+/* ===== Bottom bar: five items (Home, Shop, Cart, Track, Profile) ===== */
+@media (max-width: 760px) { .hr-tabbar { grid-template-columns: repeat(5, 1fr) !important; } }
 
-.hero p, .footer a, .footer li, .footer p {
-  color: #C9C2AE !important;
-}
+/* ===== Best-seller photos: fade through each product's photos every 3 seconds ===== */
+.cyc { position: absolute; inset: 0; display: block; }
+.cyc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.9s ease; }
+.cyc img.is-on { opacity: 1; }
+.hr-card-img { position: relative; }
 
-.hero .btn-ghost, .hero a.btn-ghost, .hero button.btn-ghost {
-  color: #F7F1E3 !important;
-  border-color: rgba(247, 241, 227, 0.55) !important;
-  background: transparent !important;
-}
-
-.hero .btn-gold, .summary .btn-gold, .summary button.btn-gold, .pd-sticky-btn {
-  color: #161C33 !important;
-}
-
-.home-tabbar a { color: #A9A394 !important; }
-.home-tabbar a.active { color: #D4B16A !important; }
-
-/* Soft subtle drop-shadow on product cards */
-.product-card, .best-card, .card {
-  border-radius: 18px !important;
-  box-shadow: 0 6px 18px rgba(18, 26, 51, 0.05),
-              0 1px 4px rgba(18, 26, 51, 0.03) !important;
-  transition: transform 0.25s ease, box-shadow 0.25s ease !important;
-}
-
-.product-card:hover, .best-card:hover, .card:hover {
-  transform: translateY(-3px) !important;
-  box-shadow: 0 10px 24px rgba(18, 26, 51, 0.09),
-              0 2px 6px rgba(18, 26, 51, 0.04) !important;
-}
-
-/* Policy pages (.prose) & dark page header (.page-head) contrast fix */
-.page-head {
-  background: linear-gradient(180deg, #121A33 0%, #0B1020 100%) !important;
-}
-.page-head, .page-head *,
-.page-head h1, .page-head .title, .page-head .crumbs, .page-head .crumbs a {
-  color: #F7F1E3 !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-.page-head .title em {
-  color: #F1DDA5 !important;
-}
-
-.prose h2, .prose h3, .prose h4 {
-  color: #8E6A2C !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-.prose p, .prose li, .prose span, .prose b, .prose strong, .prose a {
-  color: #161C33 !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-.prose a {
-  color: #8E6A2C !important;
-  font-weight: 600;
-}
-
-/* Help Center FAQ accordion contrast fix */
-.faq-item {
-  background: #121A33 !important;
-  border-color: rgba(212, 177, 106, 0.25) !important;
-}
-.faq-q, .faq-q span, .faq-q b, .faq-q strong {
-  color: #F7F1E3 !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-.faq-q i {
-  color: #F1DDA5 !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-.faq-a, .faq-a p, .faq-a li, .faq-a span, .faq-a a {
-  color: #E5DEC9 !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
+/* ===== Password eye button ===== */
+.pw-wrap { position: relative; }
+.pw-wrap input { width: 100%; padding-right: 64px !important; }
+.pw-eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: none; background: transparent; color: var(--gold-ink); font-weight: 600; font-size: 13px; cursor: pointer; padding: 6px 8px; }
