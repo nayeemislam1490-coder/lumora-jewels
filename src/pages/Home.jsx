@@ -4,6 +4,7 @@ import { CATEGORIES, localizedList } from "../products.js";
 import { useLang } from "../i18n.jsx";
 import { useEffect, useState } from "react";
 import Reveal from "../components/Reveal.jsx";
+import { FavButton } from "../favorites.jsx";
 import "../home-redesign.css";
 
 const catImage = (list, cat) => {
@@ -105,6 +106,7 @@ export default function Home() {
               <Link to={`/product/${p.id}`} className="hr-card">
                 <div className="hr-card-img">
                   <CycleImg images={p.images} alt={p.name} />
+                  <FavButton id={p.id} className="fav-btn" />
                 </div>
                 <div className="hr-card-meta">
                                     <h3>{p.name}</h3>
@@ -143,7 +145,6 @@ export default function Home() {
       <nav className="hr-tabbar" aria-label="Quick menu">
         <Link to="/" className="on"><i>⌂</i><span>{t("nav.home")}</span></Link>
         <Link to="/shop"><i>◇</i><span>{t("nav.shop")}</span></Link>
-        <Link to="/cart"><i>▢</i><span>{t("nav.cart")}</span></Link>
         <Link to="/track"><i>⌖</i><span>{lang === "bn" ? "ট্র্যাক" : "Track"}</span></Link>
         <Link to="/profile"><i>◎</i><span>{lang === "bn" ? "প্রোফাইল" : "Profile"}</span></Link>
       </nav>

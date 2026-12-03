@@ -4,6 +4,7 @@ import { money } from "../config.js";
 import { useCart } from "../cart.jsx";
 import { useLang } from "../i18n.jsx";
 import "../product-cards.css";
+import { FavButton } from "../favorites.jsx";
 
 // One shared observer marks each card "is-in" the first time it is visible (starts its image animation).
 const seen =
@@ -67,6 +68,7 @@ export default function ProductCard({ p }) {
   return (
     <div className="card-3d" ref={ref} onPointerMove={onMove} onPointerLeave={onLeave}>
       <article className="card">
+        <FavButton id={p.id} />
         <Link to={`/product/${p.id}`} className="card-img">
           {p.badge && <span className="badge">{p.badge}</span>}
           <img className="first" src={p.images[0]} alt={p.name} loading="lazy" />

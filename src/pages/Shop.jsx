@@ -6,6 +6,7 @@ import { useCart } from "../cart.jsx";
 import { useLang } from "../i18n.jsx";
 import ProductCard from "../components/ProductCard.jsx";
 import Reveal from "../components/Reveal.jsx";
+import { FavButton } from "../favorites.jsx";
 
 function getActiveProducts() {
   return DEFAULT_PRODUCTS;
@@ -263,6 +264,7 @@ function ProductView({ id }) {
                 <span>{qty}</span>
                 <button onClick={() => setQty(qty + 1)}>+</button>
               </div>
+              <FavButton id={p.id} className="fav-btn fav-btn-pd" />
               <button className="btn btn-gold" style={{ flex: 1 }} onClick={addToCart} disabled={p.stock === 0}>
                 {added ? tr("product.added", "Added ✓") : `${tr("product.addToCart", "Add to cart")} · ${money(lineTotal)}`}
               </button>

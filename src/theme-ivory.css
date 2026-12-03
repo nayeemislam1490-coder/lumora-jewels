@@ -318,3 +318,50 @@ header .nav.open .drawer-cats a { color: var(--ink) !important; -webkit-text-fil
 .pw-wrap { position: relative; }
 .pw-wrap input { width: 100%; padding-right: 64px !important; }
 .pw-eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: none; background: transparent; color: var(--gold-ink); font-weight: 600; font-size: 13px; cursor: pointer; padding: 6px 8px; }
+
+
+/* ===== Bottom bar: four items (Home, Shop, Track, Profile) ===== */
+@media (max-width: 760px) { .hr-tabbar { grid-template-columns: repeat(4, 1fr) !important; } }
+
+/* ===== Profile: account layout ===== */
+.profile-hero { text-align: center; padding: 24px 18px; border-radius: 18px; display: grid; gap: 6px; justify-items: center; }
+.profile-avatar { width: 72px; height: 72px; border-radius: 50%; background: var(--gold); color: var(--green-deep); display: grid; place-items: center; font-family: var(--serif, Georgia, serif); font-size: 1.8rem; }
+.profile-name { font-size: 1.15rem; }
+.profile-menu { margin-top: 14px; padding: 6px 0; border-radius: 18px; }
+.profile-row { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; color: var(--ink) !important; text-decoration: none; border-bottom: 1px solid var(--line); font-weight: 600; background: transparent; border-left: none; border-right: none; border-top: none; width: 100%; text-align: left; font-size: 1rem; cursor: pointer; }
+.profile-row:last-child { border-bottom: none; }
+.profile-row span { color: var(--gold-ink); font-size: 1.3rem; }
+.profile-logout { color: #9B2C2C !important; }
+.profile-info { margin-top: 14px; padding: 16px 20px; border-radius: 18px; }
+.profile-info-row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.profile-info-row span { color: var(--ink-soft); }
+
+
+/* ===== Favourites heart ===== */
+article.card { position: relative; }
+.fav-btn { position: absolute; top: 10px; right: 10px; z-index: 3; width: 36px; height: 36px; border-radius: 50%; border: none; background: rgba(255,252,247,0.92); color: var(--green-deep); font-size: 18px; line-height: 1; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
+.fav-btn.on { color: #B23A48; }
+.fav-btn-pd { position: static; width: 52px; height: 52px; flex: none; font-size: 22px; background: var(--cream-card); border: 1px solid var(--gold); }
+.profile-fav { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; margin-bottom: 10px; text-decoration: none; color: var(--ink) !important; border-radius: 14px; font-weight: 600; }
+.profile-row-arrow { color: var(--gold-ink); font-size: 1.3rem; }
+
+/* ===== Google sign-in button ===== */
+.btn-google { background: var(--cream-card) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; width: 100%; }
+
+/* ===== Category tiles: photo and border share the same square corners ===== */
+.hr-cat-img { border-radius: 18px !important; padding: 0 !important; overflow: hidden !important; }
+.hr-cat-img img, .hr-cat-img .hr-cat-fallback { border-radius: 16px !important; }
+.hr-cat-img img { width: 100%; height: 100%; object-fit: cover; }
+
+
+/* ===== Category photos: inner square corners so they fit the frame ===== */
+.hr-cat-img img, .hr-cat-img .cyc img { border-radius: 14px !important; }
+.hr-cat-img .cyc { border-radius: 14px; overflow: hidden; }
+
+/* ===== Favourite heart on home best-seller cards ===== */
+.hr-card-img .fav-btn { position: absolute; top: 10px; right: 10px; z-index: 3; }
+
+
+/* ===== Profile sub-pages ===== */
+.profile-back { background: none; border: none; color: var(--gold-ink); font-weight: 600; padding: 6px 0 12px; cursor: pointer; font-size: 0.95rem; }
+.profile-title { font-family: var(--serif, Georgia, serif); font-weight: 500; margin: 0 0 14px; }
